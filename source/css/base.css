@@ -103,6 +103,44 @@ img {
   transition: width 0.1s linear;
 }
 
+/* 现代浏览器通过 Scroll-Driven Animation 挂载至 Compositor 线程，实现 120fps 丝滑阅读进度 */
+@supports ((animation-timeline: scroll()) and (animation-range: 0% 100%)) {
+  @keyframes seihakuScrollProgressAnim {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  #reading-progress {
+    width: 100%;
+    transform-origin: 0 50%;
+    transform: scaleX(0);
+    animation: seihakuScrollProgressAnim auto linear both;
+    animation-timeline: scroll(root);
+    transition: none;
+  }
+}
+
+/* 自然微交互触觉反馈与焦点可见性规范 (Natural Interactions & A11y Focus) */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+:where(button, .capsule-dock-item, .hitokoto-refresh-btn, .post-read-more, .ai-action-btn, .musings-view-all, .theme-toggle-btn, .about-btn-primary, .about-btn-ghost) {
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+:where(button, .capsule-dock-item, .hitokoto-refresh-btn, .post-read-more, .ai-action-btn, .musings-view-all, .theme-toggle-btn, .about-btn-primary, .about-btn-ghost):active {
+  transform: scale(0.96);
+  transition-duration: 0.1s;
+}
+
 /* 全局温润微圆角滚动条 (苹果 HIG 极简平滑交互) */
 ::-webkit-scrollbar {
   width: 7px;
@@ -144,11 +182,13 @@ img {
     scroll-behavior: auto;
   }
   *, *::before, *::after {
-    animation-duration: 0.01ms !important;
+    /* 仅限制循环震荡与大幅位移动画，避免全局破坏非位移颜色过渡与状态 */
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
   }
   #petal-canvas, #sakura-canvas {
     display: none !important;
+  }
+  #reading-progress {
+    animation: none !important;
   }
 }

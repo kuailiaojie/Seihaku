@@ -111,22 +111,28 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  transition: all var(--duration-fast);
+  transition: all 0.24s var(--ease-spring);
 }
 
 .hitokoto-refresh-btn:hover {
   color: var(--color-accent);
   border-color: var(--color-accent);
   background: var(--bg-surface);
+  transform: scale(1.12);
+}
+
+.hitokoto-refresh-btn:active {
+  transform: scale(0.92);
 }
 
 .hitokoto-refresh-btn.is-spinning .hitokoto-refresh-icon {
-  animation: spinIcon 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+  animation: spinIconBounce 0.65s var(--ease-spring-bounce);
 }
 
-@keyframes spinIcon {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+@keyframes spinIconBounce {
+  0% { transform: rotate(0deg) scale(0.85); }
+  60% { transform: rotate(380deg) scale(1.18); }
+  100% { transform: rotate(360deg) scale(1); }
 }
 
 @media (max-width: 768px) {

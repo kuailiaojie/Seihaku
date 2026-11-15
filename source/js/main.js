@@ -5,20 +5,24 @@
 
 document.addEventListener("DOMContentLoaded", function () {
   /* ----------------------------------------------------------------------------
-     1. 阅读进度条 (Reading Progress Bar)
+     1. 阅读进度条 (Reading Progress Bar - GPU Compositor with JS Fallback)
      ---------------------------------------------------------------------------- */
   const progressBar = document.getElementById("reading-progress");
   if (progressBar) {
-    window.addEventListener("scroll", function () {
-      const winHeight = window.innerHeight;
-      const docHeight = document.documentElement.scrollHeight;
-      const scrollTop = window.scrollY || document.documentElement.scrollTop;
-      const totalScroll = docHeight - winHeight;
-      if (totalScroll > 0) {
-        const percent = Math.min(100, Math.max(0, (scrollTop / totalScroll) * 100));
-        progressBar.style.width = percent + "%";
-      }
-    }, { passive: true });
+    // 现代浏览器支持 CSS Scroll-Driven Animations 直接在合成器线程驱动，无需在主线程运行 scroll 监听
+    const supportsScrollTimeline = window.CSS && CSS.supports && CSS.supports('(animation-timeline: scroll()) and (animation-range: 0% 100%)');
+    if (!supportsScrollTimeline) {
+      window.addEventListener("scroll", function () {
+        const winHeight = window.innerHeight;
+        const docHeight = document.documentElement.scrollHeight;
+        const scrollTop = window.scrollY || document.documentElement.scrollTop;
+        const totalScroll = docHeight - winHeight;
+        if (totalScroll > 0) {
+          const percent = Math.min(100, Math.max(0, (scrollTop / totalScroll) * 100));
+          progressBar.style.width = percent + "%";
+        }
+      }, { passive: true });
+    }
   }
 
   /* ----------------------------------------------------------------------------

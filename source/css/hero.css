@@ -44,13 +44,18 @@
   object-fit: cover;
   border: 2px solid var(--border-subtle);
   box-shadow: 0 12px 32px var(--shadow-sm);
-  transition: transform var(--duration-normal) var(--ease-spring), border-color var(--duration-fast);
+  transition: transform 0.4s var(--ease-spring), border-color var(--duration-fast), box-shadow 0.4s var(--ease-spring);
   background: var(--bg-surface);
 }
 
 .seihaku-avatar-center-wrapper:hover .seihaku-avatar-center {
-  transform: scale(1.08) rotate(3deg);
+  transform: scale(1.1) rotate(4deg);
   border-color: var(--color-accent);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.12), 0 0 24px var(--accent-glow);
+}
+
+.seihaku-avatar-center-wrapper:active .seihaku-avatar-center {
+  transform: scale(0.95);
 }
 
 /* 首页核心标语主区域 */
@@ -238,15 +243,19 @@
   background: var(--bg-surface-elevated);
   border: 1px solid var(--border-subtle);
   font-size: 0.95rem;
-  transition: all var(--duration-fast) var(--ease-spring);
+  transition: all 0.28s var(--ease-spring);
   box-shadow: var(--shadow-sm);
 }
 
 .seihaku-icon-circle:hover {
   color: var(--color-accent);
   border-color: var(--color-accent);
-  transform: translateY(-3px) scale(1.08);
-  box-shadow: 0 6px 18px var(--accent-glow);
+  transform: translateY(-4px) scale(1.12);
+  box-shadow: 0 8px 20px var(--accent-glow);
+}
+
+.seihaku-icon-circle:active {
+  transform: translateY(0) scale(0.92);
 }
 
 /* 底部轻柔向下滚动指示器 */

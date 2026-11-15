@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/kuailiaojie/Seihaku/releases/tag/v0.1.0"><img src="https://img.shields.io/badge/Release-v0.1.0-emerald.svg?style=flat-square" alt="Release v0.1.0"></a>
+  <a href="https://github.com/kuailiaojie/Seihaku/releases/tag/v0.2.0"><img src="https://img.shields.io/badge/Release-v0.2.0-emerald.svg?style=flat-square" alt="Release v0.2.0"></a>
   <a href="https://opensource.org/licenses/MIT"><img src="https://img.shields.io/badge/License-MIT-amber.svg?style=flat-square" alt="License: MIT"></a>
   <a href="https://hexo.io/"><img src="https://img.shields.io/badge/Hexo-%E2%89%A5%207.0.0-blue.svg?style=flat-square" alt="Hexo Version"></a>
   <a href="#-原生三语国际化支持-internationalization"><img src="https://img.shields.io/badge/i18n-zh--CN%20%7C%20en%20%7C%20ja-rose.svg?style=flat-square" alt="i18n"></a>
