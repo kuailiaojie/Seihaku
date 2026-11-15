@@ -48,7 +48,8 @@
 
     <!-- 所有的已有文档卡片网格 (包含各文档的详细分目录大纲) -->
     <main class="docs-portal-grid" id="docs-portal-grid">
-      <% docData.projects.forEach(function(proj) { %>
+      <% if (docData.projects && docData.projects.length > 0) { %>
+        <% docData.projects.forEach(function(proj) { %>
         <article class="doc-portal-card">
           <div class="doc-portal-card-top">
             <div class="doc-portal-header-row">
@@ -100,6 +101,12 @@
           </div>
         </article>
       <% }); %>
+      <% } else { %>
+        <div class="seihaku-empty-state" style="grid-column: 1 / -1;">
+          <i class="fas fa-book-open seihaku-empty-state-icon"></i>
+          <p class="seihaku-empty-state-title"><%= __('pages.docs_empty') %></p>
+        </div>
+      <% } %>
     </main>
 
   <% } else { %>

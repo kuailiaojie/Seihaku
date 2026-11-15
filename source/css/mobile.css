@@ -415,4 +415,10 @@
   body {
     padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important;
   }
+
+  /* 移动端轻量 Toast 底部安全适配：避让底部常驻悬浮 Dock */
+  #seihaku-toast,
+  .seihaku-toast {
+    bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important;
+  }
 }

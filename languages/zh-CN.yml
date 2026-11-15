@@ -6,7 +6,10 @@
 nav:
   home: "首页"
   writing: "文稿"
+  writing_all: "全部文稿"
+  writing_archive: "文稿归档"
   notes: "手记"
+  notes_all: "随笔手记"
   timeline: "时光"
   thinking: "思考"
   more: "更多"
@@ -25,6 +28,7 @@ nav:
   about: "关于栖白"
   about_short: "关于"
   menu: "导航"
+  skip_to_content: "跳至主要内容"
 
 # 顶栏及通用交互
 header:

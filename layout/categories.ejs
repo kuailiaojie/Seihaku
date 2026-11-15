@@ -34,8 +34,9 @@
         </a>
       <% }); %>
     <% } else { %>
-      <div style="grid-column: 1 / -1; text-align: center; padding: 48px 24px; color: var(--text-tertiary); background: var(--bg-surface-elevated); border: 1px dashed var(--border-subtle); border-radius: var(--radius-xl);">
-        <p style="margin: 0; font-size: 0.92rem;"><%= __('stream.empty_writing') %></p>
+      <div class="seihaku-empty-state" style="grid-column: 1 / -1;">
+        <i class="far fa-folder-open seihaku-empty-state-icon"></i>
+        <p class="seihaku-empty-state-title"><%= __('stream.empty_writing') %></p>
       </div>
     <% } %>
   </div>

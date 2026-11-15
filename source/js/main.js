@@ -69,20 +69,28 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   /* ----------------------------------------------------------------------------
-     3. 全局轻量浮动 Toast 提示
+     3. 全局轻量浮动 Toast 提示 (移动端安全适配)
      ---------------------------------------------------------------------------- */
   function showToast(msg) {
     let toast = document.getElementById("seihaku-toast");
     if (!toast) {
       toast = document.createElement("div");
       toast.id = "seihaku-toast";
-      toast.style.cssText = "position: fixed; bottom: 32px; left: 50%; transform: translateX(-50%) translateY(20px); background: rgba(22, 21, 20, 0.92); color: #fff; border: 0.5px solid rgba(255,255,255,0.18); border-radius: 999px; padding: 8px 18px; font-size: 0.82rem; backdrop-filter: blur(16px); z-index: 9999; box-shadow: 0 8px 30px rgba(0,0,0,0.4); opacity: 0; pointer-events: none; transition: all 0.28s cubic-bezier(0.16,1,0.3,1);";
+      toast.className = "seihaku-toast";
       document.body.appendChild(toast);
     }
+    const isMobile = window.innerWidth <= 768;
+    const bottomPos = isMobile
+      ? "calc(84px + env(safe-area-inset-bottom, 0px))"
+      : "32px";
+    toast.style.cssText =
+      "position: fixed; bottom: " + bottomPos + "; left: 50%; transform: translateX(-50%) translateY(20px); background: rgba(22, 21, 20, 0.92); color: #fff; border: 0.5px solid rgba(255,255,255,0.18); border-radius: 999px; padding: 8px 18px; font-size: 0.82rem; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); z-index: 9999; box-shadow: 0 8px 30px rgba(0,0,0,0.4); opacity: 0; pointer-events: none; transition: opacity 0.28s cubic-bezier(0.16,1,0.3,1), transform 0.28s cubic-bezier(0.16,1,0.3,1);";
     toast.textContent = msg;
+    void toast.offsetHeight;
     toast.style.opacity = "1";
     toast.style.transform = "translateX(-50%) translateY(0)";
-    setTimeout(function () {
+    clearTimeout(toast.__timer);
+    toast.__timer = setTimeout(function () {
       toast.style.opacity = "0";
       toast.style.transform = "translateX(-50%) translateY(20px)";
     }, 2200);
@@ -90,51 +98,51 @@ document.addEventListener("DOMContentLoaded", function () {
   window.showSeihakuToast = showToast;
 
   /* ----------------------------------------------------------------------------
-     4. 复制分享链接、复制邮箱与文章赞赏弹窗
+     4. 复制分享链接、复制邮箱与赞赏弹窗
      ---------------------------------------------------------------------------- */
-  const shareBtn = document.getElementById("toc-share-btn");
-  const postShareBtn = document.getElementById("post-share-btn");
   function copyShareLink(btn) {
-    navigator.clipboard.writeText(window.location.href).then(function () {
-      const msg = (window.__SEIHAKU_I18N__ && window.__SEIHAKU_I18N__.copied) || "已成功复制文章链接";
-      showToast(msg);
-      if (btn) {
-        btn.style.color = "#22c55e";
-        setTimeout(() => { btn.style.color = ""; }, 2000);
-      }
-    });
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(window.location.href).then(function () {
+        const msg = (window.__SEIHAKU_I18N__ && window.__SEIHAKU_I18N__.copied) || "已成功复制文章链接";
+        showToast(msg);
+        if (btn) {
+          btn.style.color = "#22c55e";
+          setTimeout(() => { btn.style.color = ""; }, 2000);
+        }
+      }).catch(function () {
+        const msg = (window.__SEIHAKU_I18N__ && window.__SEIHAKU_I18N__.copied) || "已成功复制文章链接";
+        showToast(msg);
+      });
+    }
   }
-  if (shareBtn) shareBtn.addEventListener("click", () => copyShareLink(shareBtn));
-  if (postShareBtn) postShareBtn.addEventListener("click", () => copyShareLink(postShareBtn));
 
-  [document.getElementById("copy-email-btn"), document.getElementById("about-copy-email-btn")].forEach(function (copyEmailBtn) {
-    if (!copyEmailBtn) return;
-    copyEmailBtn.addEventListener("click", function () {
-      const email = copyEmailBtn.dataset.email || "hello@example.com";
-      if (navigator.clipboard) {
-        navigator.clipboard.writeText(email).then(function () {
-          const copiedLabel = (window.__SEIHAKU_I18N__ && window.__SEIHAKU_I18N__.emailCopied) || "已复制 ✓";
-          showToast(copiedLabel + ": " + email);
-          const span = copyEmailBtn.querySelector("span");
-          const orig = span ? span.textContent : "";
-          if (span) span.textContent = copiedLabel;
-          copyEmailBtn.classList.add("copied");
-          setTimeout(() => {
-            if (span) span.textContent = orig;
-            copyEmailBtn.classList.remove("copied");
-          }, 2000);
-        });
-      }
-    });
-  });
+  function copyAuthorEmail(btn) {
+    const email = btn.dataset.email || "hello@example.com";
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(email).then(function () {
+        const copiedLabel = (window.__SEIHAKU_I18N__ && window.__SEIHAKU_I18N__.emailCopied) || "已复制 ✓";
+        showToast(copiedLabel + ": " + email);
+        const span = btn.querySelector("span");
+        const orig = span ? span.textContent : "";
+        if (span) span.textContent = copiedLabel;
+        btn.classList.add("copied");
+        setTimeout(() => {
+          if (span) span.textContent = orig;
+          btn.classList.remove("copied");
+        }, 2000);
+      }).catch(function () {
+        const copiedLabel = (window.__SEIHAKU_I18N__ && window.__SEIHAKU_I18N__.emailCopied) || "已复制 ✓";
+        showToast(copiedLabel + ": " + email);
+      });
+    }
+  }
 
-  const postRewardBtn = document.getElementById("post-reward-btn");
-  const postRewardModal = document.getElementById("post-reward-modal");
-  if (postRewardBtn && postRewardModal) {
-    postRewardBtn.addEventListener("click", function () {
+  function toggleRewardModal() {
+    const postRewardModal = document.getElementById("post-reward-modal");
+    if (postRewardModal) {
       const isHidden = postRewardModal.style.display === "none" || !postRewardModal.style.display;
       postRewardModal.style.display = isHidden ? "block" : "none";
-    });
+    }
   }
 
   /* ----------------------------------------------------------------------------
@@ -170,57 +178,76 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   /* ----------------------------------------------------------------------------
-     6. 纯静态文稿微光点亮与本地持久化
+     6. 纯静态文稿微光点亮与本地持久化 (PJAX 状态自动同步)
      ---------------------------------------------------------------------------- */
-  const tocLikeBtn = document.getElementById("toc-like-btn");
-  const postLikeBtn = document.getElementById("post-like-btn");
-  const postStorageKey = "seihaku_liked_" + window.location.pathname;
-  let postLiked = false;
-
-  try {
-    postLiked = localStorage.getItem(postStorageKey) === "true";
-  } catch (err) {
-    postLiked = false;
+  function getPostLikedState() {
+    try {
+      return localStorage.getItem("seihaku_liked_" + window.location.pathname) === "true";
+    } catch (e) {
+      return false;
+    }
   }
 
-  function applyLikedState() {
-    if (tocLikeBtn) {
-      tocLikeBtn.classList.add("liked");
-      tocLikeBtn.style.color = "#f43f5e";
-      tocLikeBtn.setAttribute("title", "已为本文点亮微光");
-    }
-    if (postLikeBtn) {
-      postLikeBtn.classList.add("liked");
-      const icon = postLikeBtn.querySelector(".heart-icon") || postLikeBtn.querySelector("i");
-      if (icon) {
-        icon.className = "fas fa-heart heart-icon";
-        icon.style.color = "#f43f5e";
+  function syncLikeState() {
+    const isLiked = getPostLikedState();
+    const likeBtns = document.querySelectorAll(
+      ".post-like-btn, #post-like-btn, #toc-like-btn, .like-btn-trigger, #yohaku-like-btn, #notes-toc-like-btn"
+    );
+
+    likeBtns.forEach(function (btn) {
+      if (btn.id === "post-reward-btn" || btn.closest("#post-reward-btn")) return;
+
+      if (isLiked) {
+        btn.classList.add("liked");
+        const icon = btn.querySelector(".heart-icon, i");
+        if (icon) {
+          icon.className = "fas fa-heart heart-icon";
+          icon.style.color = "#f43f5e";
+        }
+        const textSpan = btn.querySelector(".like-btn-text, span:not(.font-mono)");
+        if (textSpan && !btn.classList.contains("toc-icon-btn")) {
+          textSpan.textContent = "已点亮微光";
+        }
+        if (btn.classList.contains("toc-icon-btn")) {
+          btn.style.color = "#f43f5e";
+          btn.setAttribute("title", "已为本文点亮微光");
+        }
+      } else {
+        btn.classList.remove("liked");
+        const icon = btn.querySelector(".heart-icon, i");
+        if (icon) {
+          icon.className = "far fa-heart heart-icon";
+          icon.style.color = "";
+        }
+        const textSpan = btn.querySelector(".like-btn-text, span:not(.font-mono)");
+        if (textSpan && !btn.classList.contains("toc-icon-btn") && textSpan.textContent === "已点亮微光") {
+          textSpan.textContent = (window.__SEIHAKU_I18N__ && window.__SEIHAKU_I18N__.likePrompt) || "点亮微光";
+        }
+        if (btn.classList.contains("toc-icon-btn")) {
+          btn.style.color = "";
+          btn.setAttribute("title", (window.__SEIHAKU_I18N__ && window.__SEIHAKU_I18N__.likePrompt) || "点亮微光");
+        }
       }
-      const textSpan = postLikeBtn.querySelector(".like-btn-text") || postLikeBtn.querySelector("span");
-      if (textSpan) textSpan.textContent = "已点亮微光";
-    }
+    });
   }
+  window.syncSeihakuLikeState = syncLikeState;
 
-  if (postLiked) {
-    applyLikedState();
-  }
-
-  function triggerLike(e) {
-    if (postLiked) {
+  function triggerLike(e, btn) {
+    if (getPostLikedState()) {
       const alreadyMsg = (window.__SEIHAKU_I18N__ && window.__SEIHAKU_I18N__.liked) || "已为本文点亮微光 🍃";
       showToast(alreadyMsg);
       return;
     }
-    postLiked = true;
+
     try {
-      localStorage.setItem(postStorageKey, "true");
+      localStorage.setItem("seihaku_liked_" + window.location.pathname, "true");
     } catch (err) {}
 
-    applyLikedState();
+    syncLikeState();
 
-    if (postLikeBtn) {
-      postLikeBtn.style.transform = "scale(1.12)";
-      setTimeout(() => { postLikeBtn.style.transform = "scale(1)"; }, 250);
+    if (btn) {
+      btn.style.transform = "scale(1.12)";
+      setTimeout(() => { btn.style.transform = "scale(1)"; }, 250);
     }
 
     const clickX = e ? e.clientX : window.innerWidth / 2;
@@ -234,18 +261,59 @@ document.addEventListener("DOMContentLoaded", function () {
     showToast(likedSuccess);
   }
 
-  if (tocLikeBtn) tocLikeBtn.addEventListener("click", triggerLike);
-  if (postLikeBtn) postLikeBtn.addEventListener("click", triggerLike);
+  // 初始加载及 PJAX 完成时同步已点赞状态
+  syncLikeState();
+  document.addEventListener("pjax:complete", syncLikeState);
 
   /* ----------------------------------------------------------------------------
-     7. 平滑返回顶部按钮逻辑
+     7. 全局事件委托 (PJAX 兼容：点赞、分享、邮箱、赞赏、回到顶部)
      ---------------------------------------------------------------------------- */
-  const backToTopBtn = document.getElementById("footer-back-to-top");
-  if (backToTopBtn) {
-    backToTopBtn.addEventListener("click", function () {
+  document.addEventListener("click", function (e) {
+    const target = e.target;
+    if (!target) return;
+
+    // 1. 赞赏按钮 (优先判断，防与 .post-like-btn 样式类冲突)
+    const rewardBtn = target.closest("#post-reward-btn");
+    if (rewardBtn) {
+      e.preventDefault();
+      toggleRewardModal();
+      return;
+    }
+
+    // 2. 点赞按钮 (.post-like-btn, #post-like-btn, #toc-like-btn, .like-btn-trigger)
+    const likeBtn = target.closest(
+      ".post-like-btn, #post-like-btn, #toc-like-btn, .like-btn-trigger, #yohaku-like-btn, #notes-toc-like-btn"
+    );
+    if (likeBtn && !likeBtn.closest("#post-reward-btn")) {
+      e.preventDefault();
+      triggerLike(e, likeBtn);
+      return;
+    }
+
+    // 3. 分享链接复制按钮 (#post-share-btn, #toc-share-btn)
+    const shareBtn = target.closest("#post-share-btn, #toc-share-btn, #notes-toc-share-btn, .post-share-btn");
+    if (shareBtn) {
+      e.preventDefault();
+      copyShareLink(shareBtn);
+      return;
+    }
+
+    // 4. 邮箱复制按钮 (.copy-email-btn, #copy-email-btn, #about-copy-email-btn)
+    const emailBtn = target.closest(".copy-email-btn, #copy-email-btn, #about-copy-email-btn");
+    if (emailBtn) {
+      e.preventDefault();
+      copyAuthorEmail(emailBtn);
+      return;
+    }
+
+    // 5. 平滑回到顶部按钮 (#footer-back-to-top, #toc-top-btn)
+    const topBtn = target.closest("#footer-back-to-top, #toc-top-btn, #notes-toc-top-btn, .footer-top-btn");
+    if (topBtn) {
+      e.preventDefault();
       window.scrollTo({ top: 0, behavior: "smooth" });
-    });
-  }
+      return;
+    }
+  });
 
   /* ----------------------------------------------------------------------------
      8. 全局正文图片破损防御与 GitHub Alert 提示块增强
@@ -823,15 +891,25 @@ document.addEventListener("DOMContentLoaded", function () {
       if (!hits.length) return;
       if (e.key === "ArrowDown") {
         e.preventDefault();
-        activeHitIndex = (activeHitIndex + 1) % hits.length;
+        if (activeHitIndex === -1) {
+          activeHitIndex = 0;
+        } else {
+          activeHitIndex = (activeHitIndex + 1) % hits.length;
+        }
         updateActiveSearchHit(hits);
       } else if (e.key === "ArrowUp") {
         e.preventDefault();
-        activeHitIndex = (activeHitIndex - 1 + hits.length) % hits.length;
+        if (activeHitIndex <= 0) {
+          activeHitIndex = hits.length - 1;
+        } else {
+          activeHitIndex = activeHitIndex - 1;
+        }
         updateActiveSearchHit(hits);
-      } else if (e.key === "Enter" && activeHitIndex >= 0) {
+      } else if (e.key === "Enter") {
         e.preventDefault();
-        if (hits[activeHitIndex]) {
+        if (activeHitIndex === -1 && hits.length > 0) {
+          hits[0].click();
+        } else if (activeHitIndex >= 0 && hits[activeHitIndex]) {
           hits[activeHitIndex].click();
         }
       }

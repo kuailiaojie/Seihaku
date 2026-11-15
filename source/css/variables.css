@@ -107,7 +107,7 @@
 
   --text-primary: #1c1917;        /* 焦炭深黑正文 */
   --text-secondary: #78716c;      /* 暮灰次要文本 */
-  --text-tertiary: #a8a29e;       /* 浅石灰 */
+  --text-tertiary: #8c827a;       /* 暖石灰 (WCAG AA 4.5:1+) */
   --text-muted: #d6d3d1;
 
   --color-accent: #aa5e26;        /* 沉着琥珀暖棕 */

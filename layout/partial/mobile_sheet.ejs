@@ -19,9 +19,11 @@
 
   function resolveSubTitle(name) {
     var keyMap = {
-      '全部文稿': 'nav.writing',
-      '文稿归档': 'nav.writing',
-      '随笔手记': 'nav.notes',
+      '全部文稿': 'nav.writing_all',
+      '文稿归档': 'nav.writing_archive',
+      '随笔手记': 'nav.notes_all',
+      'All Writing': 'nav.writing_all',
+      'Notes & Musings': 'nav.notes_all',
       '精选项目': 'nav.portfolio', 'Portfolio': 'nav.portfolio',
       '分类专栏': 'nav.categories', 'Categories': 'nav.categories',
       '标签画廊': 'nav.tags', 'Tags': 'nav.tags',
@@ -47,13 +49,13 @@
   });
 %>
 <div id="mobile-more-sheet-backdrop" class="mobile-sheet-backdrop" aria-hidden="true"></div>
-<aside id="mobile-more-sheet" class="mobile-more-sheet" aria-modal="true" role="dialog" aria-label="<%= __('nav.explore') %>">
+<aside id="mobile-more-sheet" class="mobile-more-sheet" aria-modal="true" role="dialog" aria-label="<%= __('nav.more') %>">
   <div class="mobile-sheet-handle-bar">
     <div class="mobile-sheet-drag-handle"></div>
   </div>
   <div class="mobile-sheet-header">
     <div class="mobile-sheet-title-group">
-      <div class="mobile-sheet-title font-serif"><%= __('nav.explore') %> · 全站导航</div>
+      <div class="mobile-sheet-title font-serif"><%= __('nav.more') %> · 全站导航</div>
       <div class="mobile-sheet-subtitle font-mono">ALL PILLARS & SECTIONS</div>
     </div>
     <div class="mobile-sheet-actions">

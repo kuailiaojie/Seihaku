@@ -12,6 +12,15 @@
     <p class="page-subtitle"><%= __('pages.equipments_sub') %></p>
   </div>
 
+  <!-- 页面用户自定义导言 -->
+  <% if (page.content && page.content.trim().length > 0) { %>
+    <div class="post-article-card" style="margin-bottom: 36px;">
+      <div class="markdown-body font-serif">
+        <%- page.content %>
+      </div>
+    </div>
+  <% } %>
+
   <% if (eqGroups && eqGroups.length > 0) { %>
     <% eqGroups.forEach(function(group) { %>
       <div class="equipments-group">
@@ -35,17 +44,9 @@
       </div>
     <% }); %>
   <% } else { %>
-    <div style="text-align: center; padding: 48px 24px; color: var(--text-tertiary); background: var(--bg-surface-elevated); border: 1px dashed var(--border-subtle); border-radius: var(--radius-xl);">
-      <i class="fas fa-tools" style="font-size: 2.2rem; color: var(--color-accent); margin-bottom: 12px; opacity: 0.6;"></i>
-      <p style="margin: 0; font-size: 0.92rem;"><%= __('pages.equipments_empty') %></p>
-    </div>
-  <% } %>
-
-  <% if (page.content) { %>
-    <div class="post-article-card" style="margin-top: 48px;">
-      <div class="markdown-body font-serif">
-        <%- page.content %>
-      </div>
+    <div class="seihaku-empty-state">
+      <i class="fas fa-tools seihaku-empty-state-icon"></i>
+      <p class="seihaku-empty-state-title"><%= __('pages.equipments_empty') %></p>
     </div>
   <% } %>
 

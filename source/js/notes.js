@@ -559,21 +559,21 @@
     const links = tocContainer.querySelectorAll('.seihaku-toc-link');
     links.forEach(link => {
       const href = link.getAttribute('href');
-      const targetId = href.replace('#', '');
-      const elem = document.getElementById(targetId);
+      const targetId = href ? href.replace('#', '') : '';
+      const elem = targetId ? document.getElementById(targetId) : null;
       if (elem) {
         headingsList.push({ elem: elem, link: link });
-      }
 
-      // 点击平滑跳转 (带顶栏安全高度预留)
-      link.addEventListener('click', (e) => {
-        e.preventDefault();
-        const top = elem.getBoundingClientRect().top + window.scrollY - 92;
-        window.scrollTo({ top: top, behavior: 'smooth' });
-        try {
-          history.pushState(null, '', href);
-        } catch (err) {}
-      });
+        // 点击平滑跳转 (带顶栏安全高度预留)
+        link.addEventListener('click', (e) => {
+          e.preventDefault();
+          const top = elem.getBoundingClientRect().top + window.scrollY - 92;
+          window.scrollTo({ top: top, behavior: 'smooth' });
+          try {
+            history.pushState(null, '', href);
+          } catch (err) {}
+        });
+      }
     });
 
     // 初始触发一次目录高亮和进度计算

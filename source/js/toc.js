@@ -6,6 +6,12 @@
  */
 
 function initSeihakuTOC() {
+  // 0. PJAX 页面切换前置清理：移除 document.body 上的历史遗留孤立抽屉与遮罩，杜绝 DOM 泄漏与重复堆积
+  const orphanBackdrops = document.querySelectorAll("body > #mobile-toc-backdrop");
+  orphanBackdrops.forEach(function (el) { el.remove(); });
+  const orphanSheets = document.querySelectorAll("body > #mobile-toc-sheet");
+  orphanSheets.forEach(function (el) { el.remove(); });
+
   const desktopTocNav = document.getElementById("seihaku-toc-nav") || document.getElementById("floating-toc-nav");
   const mobileTocNav = document.getElementById("mobile-toc-nav");
   const indicatorThumb = document.getElementById("toc-indicator-thumb");

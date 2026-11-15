@@ -39,6 +39,15 @@
     </div>
   </div>
 
+  <!-- 页面用户自定义导言 -->
+  <% if (page.content && page.content.trim().length > 0) { %>
+    <div class="post-article-card" style="margin-bottom: 36px;">
+      <div class="markdown-body font-serif">
+        <%- page.content %>
+      </div>
+    </div>
+  <% } %>
+
   <div class="portfolio-grid" id="portfolio-grid" data-gh-user="<%= ghUsername %>" data-source="<%= portfolioSource %>" data-sort="<%= ghCfg.sort || 'stars' %>" data-limit="<%= ghCfg.limit || 12 %>" data-exclude-forks="<%= ghCfg.exclude_forks !== false %>">
     <% if (portfolioList && portfolioList.length > 0) { %>
       <% portfolioList.forEach(function(item) { %>
@@ -89,20 +98,12 @@
         <p class="font-mono" style="font-size: 0.88rem;">Syncing repositories from GitHub...</p>
       </div>
     <% } else { %>
-      <div class="portfolio-empty-box" style="grid-column: 1 / -1; padding: 48px 24px; text-align: center; color: var(--text-tertiary); background: var(--bg-surface-elevated); border: 1px dashed var(--border-subtle); border-radius: var(--radius-xl);">
-        <i class="fas fa-cube" style="font-size: 2.2rem; color: var(--color-accent); margin-bottom: 12px; opacity: 0.6;"></i>
-        <p style="margin: 0; font-size: 0.92rem;"><%= __('pages.portfolio_empty') %></p>
+      <div class="seihaku-empty-state" style="grid-column: 1 / -1;">
+        <i class="fas fa-cube seihaku-empty-state-icon"></i>
+        <p class="seihaku-empty-state-title"><%= __('pages.portfolio_empty') %></p>
       </div>
     <% } %>
   </div>
-
-  <% if (page.content) { %>
-    <div class="post-article-card" style="margin-top: 48px;">
-      <div class="markdown-body font-serif">
-        <%- page.content %>
-      </div>
-    </div>
-  <% } %>
 
 </div>
 

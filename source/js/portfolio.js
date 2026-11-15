@@ -24,8 +24,10 @@ function initSeihakuPortfolio() {
   if (!username) {
     if (!hasStaticCards) {
       container.innerHTML = `
-        <div style="grid-column: 1 / -1; text-align: center; padding: 48px; color: var(--text-tertiary);">
-          暂未配置 GitHub 用户名，请在主题 _config.yml 中设置 portfolio.github.username。
+        <div class="seihaku-empty-state" style="grid-column: 1 / -1;">
+          <i class="fab fa-github seihaku-empty-state-icon"></i>
+          <p class="seihaku-empty-state-title">未配置 GitHub 用户名</p>
+          <p class="seihaku-empty-state-desc">请在主题 _config.yml 中设置 portfolio.github.username。</p>
         </div>
       `;
     }
@@ -50,8 +52,9 @@ function initSeihakuPortfolio() {
       if (!Array.isArray(repos) || repos.length === 0) {
         if (!hasStaticCards) {
           container.innerHTML = `
-            <div style="grid-column: 1 / -1; text-align: center; padding: 48px; color: var(--text-tertiary);">
-              未找到该 GitHub 用户的公开开源项目。
+            <div class="seihaku-empty-state" style="grid-column: 1 / -1;">
+              <i class="fas fa-cube seihaku-empty-state-icon"></i>
+              <p class="seihaku-empty-state-title">未找到公开开源项目</p>
             </div>
           `;
         }

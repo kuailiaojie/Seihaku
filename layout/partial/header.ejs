@@ -19,9 +19,11 @@
 
   function resolveSubTitle(name) {
     var keyMap = {
-      '全部文稿': 'nav.writing',
-      '文稿归档': 'nav.writing',
-      '随笔手记': 'nav.notes',
+      '全部文稿': 'nav.writing_all',
+      '文稿归档': 'nav.writing_archive',
+      '随笔手记': 'nav.notes_all',
+      'All Writing': 'nav.writing_all',
+      'Notes & Musings': 'nav.notes_all',
       '精选项目': 'nav.portfolio', 'Portfolio': 'nav.portfolio',
       '分类专栏': 'nav.categories', 'Categories': 'nav.categories',
       '标签画廊': 'nav.tags', 'Tags': 'nav.tags',
@@ -65,7 +67,7 @@
     <div class="capsule-dock-divider" aria-hidden="true"></div>
 
     <!-- Center: 核心常驻导航链接 (精简一级 + 二级折叠下拉) -->
-    <nav class="capsule-dock-links" aria-label="<%= __('header.search') %>">
+    <nav class="capsule-dock-links" aria-label="<%= __('nav.menu') %>">
       <% navMenu.forEach(function(item, idx) { %>
         <%
           var hasChildren = item.children && item.children.length > 0;

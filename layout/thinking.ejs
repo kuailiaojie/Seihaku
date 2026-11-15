@@ -91,9 +91,9 @@
         </article>
       <% }); %>
     <% } else { %>
-      <div style="grid-column: 1 / -1; text-align: center; padding: 48px 24px; color: var(--text-tertiary); background: var(--bg-surface-elevated); border: 1px dashed var(--border-subtle); border-radius: var(--radius-xl);">
-        <i class="far fa-lightbulb" style="font-size: 2.2rem; color: var(--color-accent); margin-bottom: 12px; opacity: 0.6;"></i>
-        <p style="margin: 0; font-size: 0.92rem;"><%= __('stream.empty_writing') %></p>
+      <div class="seihaku-empty-state" style="grid-column: 1 / -1;">
+        <i class="far fa-lightbulb seihaku-empty-state-icon"></i>
+        <p class="seihaku-empty-state-title"><%= __('stream.empty_writing') %></p>
       </div>
     <% } %>
   </div>

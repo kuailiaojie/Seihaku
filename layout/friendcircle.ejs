@@ -40,6 +40,15 @@
     </div>
   </div>
 
+  <!-- 页面用户自定义导言 -->
+  <% if (page.content && page.content.trim().length > 0) { %>
+    <div class="post-article-card" style="margin-bottom: 36px;">
+      <div class="markdown-body font-serif">
+        <%- page.content %>
+      </div>
+    </div>
+  <% } %>
+
   <div class="friendcircle-feed" id="friendcircle-feed">
     <% if (fcList && fcList.length > 0) { %>
       <% fcList.forEach(function(item) { %>
@@ -67,22 +76,14 @@
         </article>
       <% }); %>
     <% } else { %>
-      <div style="text-align: center; padding: 56px 24px; color: var(--text-tertiary); background: var(--bg-surface-elevated); border: 1px dashed var(--border-subtle); border-radius: var(--radius-xl); max-width: 680px; margin: 0 auto;">
-        <i class="fas fa-rss" style="font-size: 2.4rem; color: var(--color-accent); margin-bottom: 14px; opacity: 0.65; display: inline-block;"></i>
-        <h4 style="margin: 0 0 8px 0; font-size: 1.05rem; color: var(--text-primary); font-weight: 500;"><%= __('pages.friendcircle_empty') %></h4>
-        <p style="margin: 0; font-size: 0.86rem; line-height: 1.6; color: var(--text-secondary);">
+      <div class="seihaku-empty-state" style="max-width: 680px; margin: 0 auto;">
+        <i class="fas fa-rss seihaku-empty-state-icon"></i>
+        <h4 class="seihaku-empty-state-title"><%= __('pages.friendcircle_empty') %></h4>
+        <p class="seihaku-empty-state-desc">
           只需在博客配置文件 <code>_config.seihaku.yml</code> 的 <code>friendcircle.sources</code> 中配置友邻的 RSS / Atom 订阅地址，或者在友链配置中添加 <code>rss</code> 字段，构建时系统将自动实时抓取友邻最新文章。
         </p>
       </div>
     <% } %>
   </div>
-
-  <% if (page.content) { %>
-    <div class="post-article-card" style="margin-top: 48px;">
-      <div class="markdown-body font-serif">
-        <%- page.content %>
-      </div>
-    </div>
-  <% } %>
 
 </div>

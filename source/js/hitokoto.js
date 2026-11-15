@@ -1,13 +1,22 @@
 /**
  * 🍃 栖白 (Theme Seihaku) - 一言 (Hitokoto) 独立诗韵系统
- * 功能：文学/哲学/名作一言拉取、无感平滑切换、自动定时轮播、悬浮暂停、平滑刷新动效
+ * 功能：文学/哲学/名作一言拉取、无感平滑切换、自动定时轮播、悬浮暂停、平滑刷新动效、防抖并发锁 (PJAX 兼容)
  */
 
-document.addEventListener("DOMContentLoaded", function () {
+let __seihakuHitokotoTimer = null;
+let __seihakuHitokotoFetching = false;
+
+window.initSeihakuHitokoto = function () {
   const hitokotoText = document.getElementById("seihaku-hitokoto-text");
   const hitokotoFrom = document.getElementById("seihaku-hitokoto-from");
   const hitokotoRefreshBtn = document.getElementById("hitokoto-refresh-btn");
   const hitokotoContainer = document.querySelector(".seihaku-hitokoto-strip");
+
+  // 清除旧的轮播计时器，避免 PJAX 重复创建多个定时任务
+  if (__seihakuHitokotoTimer) {
+    clearInterval(__seihakuHitokotoTimer);
+    __seihakuHitokotoTimer = null;
+  }
 
   if (!hitokotoText) return;
 
@@ -28,7 +37,6 @@ document.addEventListener("DOMContentLoaded", function () {
   ];
 
   let lastIdx = -1;
-  let autoRefreshTimer = null;
   const hitokotoCfg = (window.__SEIHAKU_FEATURES__ && window.__SEIHAKU_FEATURES__.hitokoto) || {};
   const AUTO_REFRESH = hitokotoCfg.auto_refresh !== false;
   const REFRESH_INTERVAL = hitokotoCfg.interval || 8500; // 自动刷新周期 (默认 8.5秒)
@@ -55,12 +63,25 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   function fetchHitokoto(isManual = false) {
+    if (__seihakuHitokotoFetching) return;
+    __seihakuHitokotoFetching = true;
+
     if (hitokotoRefreshBtn) {
       hitokotoRefreshBtn.classList.add("is-spinning");
-      setTimeout(function () {
-        hitokotoRefreshBtn.classList.remove("is-spinning");
-      }, 550);
+      hitokotoRefreshBtn.disabled = true;
+      hitokotoRefreshBtn.setAttribute("aria-busy", "true");
     }
+
+    const unlockBtn = function () {
+      setTimeout(function () {
+        if (hitokotoRefreshBtn) {
+          hitokotoRefreshBtn.classList.remove("is-spinning");
+          hitokotoRefreshBtn.disabled = false;
+          hitokotoRefreshBtn.removeAttribute("aria-busy");
+        }
+        __seihakuHitokotoFetching = false;
+      }, 550);
+    };
 
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 3500);
@@ -85,6 +106,9 @@ document.addEventListener("DOMContentLoaded", function () {
       .catch(function () {
         clearTimeout(timeoutId);
         useFallback();
+      })
+      .finally(function () {
+        unlockBtn();
       });
 
     // 如果手动点击刷新，重置自动计时器
@@ -97,15 +121,15 @@ document.addEventListener("DOMContentLoaded", function () {
   function startAutoRefresh() {
     stopAutoRefresh();
     if (!AUTO_REFRESH) return;
-    autoRefreshTimer = setInterval(function () {
+    __seihakuHitokotoTimer = setInterval(function () {
       fetchHitokoto(false);
     }, REFRESH_INTERVAL);
   }
 
   function stopAutoRefresh() {
-    if (autoRefreshTimer) {
-      clearInterval(autoRefreshTimer);
-      autoRefreshTimer = null;
+    if (__seihakuHitokotoTimer) {
+      clearInterval(__seihakuHitokotoTimer);
+      __seihakuHitokotoTimer = null;
     }
   }
 
@@ -122,12 +146,18 @@ document.addEventListener("DOMContentLoaded", function () {
 
   // 2. 手动刷新按钮交互
   if (hitokotoRefreshBtn) {
-    hitokotoRefreshBtn.addEventListener("click", function () {
+    hitokotoRefreshBtn.onclick = function () {
       fetchHitokoto(true);
-    });
+    };
   }
 
   // 3. 页面初次加载时立即拉取真实一言，开启自动循环刷新
   fetchHitokoto(false);
   startAutoRefresh();
-});
+};
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", window.initSeihakuHitokoto);
+} else {
+  window.initSeihakuHitokoto();
+}

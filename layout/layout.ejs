@@ -4,6 +4,8 @@
   <%- partial('partial/head') %>
 </head>
 <body>
+  <!-- 无障碍键盘首位直达跳转锚点 -->
+  <a href="#content" class="seihaku-skip-link font-mono"><%= __('nav.skip_to_content') || '跳至主要内容' %></a>
 <%
   var feat = theme.features || {};
   var preloaderEnabled = !feat.preloader || feat.preloader.enable !== false;
@@ -83,7 +85,7 @@
   <%- partial('partial/footer') %>
 
   <!-- 移动端 Apple HIG 悬浮触控底栏 (小于 768px 显示 · 配置驱动) -->
-  <nav class="seihaku-mobile-dock" aria-label="<%= __('nav.home') %>">
+  <nav class="seihaku-mobile-dock" aria-label="<%= __('nav.menu') %>">
     <div class="mobile-dock-inner">
       <% mobileNavMenu.slice(0, 4).forEach(function(item) { %>
         <%
@@ -95,9 +97,9 @@
           <span><%= mTitle %></span>
         </a>
       <% }); %>
-      <button id="mobile-more-trigger" class="mobile-dock-item" type="button" aria-label="<%= __('nav.explore') %>" aria-haspopup="dialog" aria-expanded="false" style="background:transparent; border:none; cursor:pointer;">
-        <i class="fas fa-compass"></i>
-        <span><%= __('nav.explore') %></span>
+      <button id="mobile-more-trigger" class="mobile-dock-item" type="button" aria-label="<%= __('nav.more') %>" aria-haspopup="dialog" aria-expanded="false" style="background:transparent; border:none; cursor:pointer;">
+        <i class="fas fa-th-large"></i>
+        <span><%= __('nav.more') %></span>
       </button>
     </div>
   </nav>
@@ -285,11 +287,14 @@
             if (window.updateSeihakuThemeIcons) {
               window.updateSeihakuThemeIcons(document.documentElement.getAttribute('data-theme') || 'light');
             }
+            if (window.syncSeihakuLikeState) window.syncSeihakuLikeState();
+            if (window.initSeihakuHitokoto && document.getElementById('seihaku-hitokoto-text')) window.initSeihakuHitokoto();
             if (window.initSeihakuComments) window.initSeihakuComments();
             if (window.initSeihakuTOC) window.initSeihakuTOC();
             if (window.initSeihakuPostAI && document.getElementById('post-ai-summary-card')) window.initSeihakuPostAI();
             if (window.initSeihakuNotes && document.getElementById('yohaku-reader-main')) window.initSeihakuNotes();
             if (window.initSeihakuPortfolio && document.getElementById('portfolio-grid')) window.initSeihakuPortfolio();
+            if (window.initSeihakuBangumis && document.getElementById('bangumis-grid')) window.initSeihakuBangumis();
             if (window.initSeihakuCodeBlocks) window.initSeihakuCodeBlocks(document);
             if (window.initSeihakuLightbox) window.initSeihakuLightbox();
             if (window.initSeihakuDocs && document.querySelector('.seihaku-docs-workstation')) window.initSeihakuDocs();

@@ -56,9 +56,9 @@
       <% }); %>
     </div>
   <% } else { %>
-    <div style="text-align: center; padding: 48px 24px; color: var(--text-tertiary); background: var(--bg-surface-elevated); border: 1px dashed var(--border-subtle); border-radius: var(--radius-xl);">
-      <i class="far fa-handshake" style="font-size: 2.2rem; color: var(--color-accent); margin-bottom: 12px; opacity: 0.6;"></i>
-      <p style="margin: 0; font-size: 0.92rem;"><%= __('pages.friends_empty') %></p>
+    <div class="seihaku-empty-state">
+      <i class="far fa-handshake seihaku-empty-state-icon"></i>
+      <p class="seihaku-empty-state-title"><%= __('pages.friends_empty') %></p>
     </div>
   <% } %>
 

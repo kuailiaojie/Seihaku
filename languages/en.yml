@@ -6,7 +6,10 @@
 nav:
   home: "Home"
   writing: "Writing"
+  writing_all: "All Writing"
+  writing_archive: "Writing Archive"
   notes: "Notes"
+  notes_all: "Notes & Musings"
   timeline: "Timeline"
   thinking: "Thinking"
   more: "More"
@@ -25,6 +28,7 @@ nav:
   about: "About Seihaku"
   about_short: "About"
   menu: "Menu"
+  skip_to_content: "Skip to content"
 
 # Header & Global Interactions
 header:
