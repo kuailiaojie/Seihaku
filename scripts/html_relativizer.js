@@ -78,8 +78,9 @@ hexo.extend.filter.register('after_render:html', function (html, data) {
     return '<a' + pre + 'href=' + q + fixRouteUrl(href) + q + post + '>';
   });
 
-  // Rewrite link tags href (css, favicon, feeds)
+  // Rewrite link tags href (css, feeds)；favicon 保持根绝对路径，避免 PJAX 切换 URL 后旧相对路径触发 404
   html = html.replace(/<link\b([^>]*?)\bhref=(["'])([^"']+)\2([^>]*)>/gi, (m, pre, q, href, post) => {
+    if (/\brel=(["'])icon\1/i.test(pre)) return m;
     return '<link' + pre + 'href=' + q + fixAssetUrl(href) + q + post + '>';
   });
 
@@ -88,9 +89,14 @@ hexo.extend.filter.register('after_render:html', function (html, data) {
     return '<' + tag + pre + 'src=' + q + fixAssetUrl(src) + q + post + '>';
   });
 
-  // Rewrite onerror="this.src='/...'"
-  html = html.replace(/onerror=(["'])this\.src=['"]\/([^'"]+)['"]\1/gi, (m, q, p) => {
-    return 'onerror=' + q + 'this.src=\'' + toRoot + p + '\'' + q;
+  // Rewrite inline image fallback paths: onerror="...this.src='/...'" (supports multiple statements before this.src)
+  html = html.replace(/\bonerror=(["'])((?:(?!\1)[\s\S])*?)\1/gi, (m, q, body) => {
+    let changed = false;
+    const fixedBody = body.replace(/this\.src=(['"])\/([^'"]+)\1/g, (mm, innerQ, p) => {
+      changed = true;
+      return 'this.src=' + innerQ + toRoot + p + innerQ;
+    });
+    return changed ? 'onerror=' + q + fixedBody + q : m;
   });
 
   // Rewrite style="background-image: url('/...')"

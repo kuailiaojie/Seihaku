@@ -9,18 +9,20 @@
 }
 
 html {
-  font-size: 16px;
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  scrollbar-width: thin;
 }
 
 body {
   background-color: var(--bg-base);
   color: var(--text-primary);
   font-family: var(--font-sans);
+  font-size-adjust: from-font;
   line-height: 1.8;
   letter-spacing: 0.015em;
   overflow-x: hidden;
@@ -130,34 +132,44 @@ img {
   outline-offset: 3px;
 }
 
+@media (forced-colors: active) {
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline-color: Highlight;
+  }
+}
+
 :where(button, .capsule-dock-item, .hitokoto-refresh-btn, .post-read-more, .ai-action-btn, .musings-view-all, .theme-toggle-btn, .about-btn-primary, .about-btn-ghost) {
   touch-action: manipulation;
   user-select: none;
   -webkit-user-select: none;
 }
 
-:where(button, .capsule-dock-item, .hitokoto-refresh-btn, .post-read-more, .ai-action-btn, .musings-view-all, .theme-toggle-btn, .about-btn-primary, .about-btn-ghost):active {
-  transform: scale(0.96);
-  transition-duration: 0.1s;
+@media (prefers-reduced-motion: no-preference) {
+  :where(button, .capsule-dock-item, .hitokoto-refresh-btn, .post-read-more, .ai-action-btn, .musings-view-all, .theme-toggle-btn, .about-btn-primary, .about-btn-ghost):active {
+    transform: scale(0.96);
+    transition-duration: 0.1s;
+  }
 }
 
-/* 全局温润微圆角滚动条 (苹果 HIG 极简平滑交互) */
-::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
-}
+/* 全局温润微圆角滚动条 (仅在不支持标准 scrollbar-color 的旧版 WebKit 引擎回退生效) */
+@supports not (scrollbar-color: auto) {
+  ::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+  }
 
-::-webkit-scrollbar-track {
-  background: transparent;
-}
+  ::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
 
-::-webkit-scrollbar-thumb {
-  background: var(--border-subtle);
-  border-radius: var(--radius-full);
-}
+  ::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: var(--radius-full);
+  }
 
-::-webkit-scrollbar-thumb:hover {
-  background: var(--text-tertiary);
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--scrollbar-thumb-hover);
+  }
 }
 
 /* 微风落樱交互避让粒子画布 */
@@ -198,6 +210,20 @@ img {
   top: 20px;
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
+}
+
+/* 屏幕阅读器专用无障碍隐藏规范工具类 (Screen Reader Only / Visually Hidden) */
+.sr-only,
+.visually-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
 }
 
 /* 统一无内容/空状态规范组件 (Unified Empty State Component) */
@@ -246,9 +272,8 @@ img {
   html {
     scroll-behavior: auto;
   }
-  *, *::before, *::after {
-    /* 仅限制循环震荡与大幅位移动画，避免全局破坏非位移颜色过渡与状态 */
-    animation-iteration-count: 1 !important;
+  .seihaku-empty-state:hover .seihaku-empty-state-icon {
+    transform: none;
   }
   #petal-canvas, #sakura-canvas {
     display: none !important;

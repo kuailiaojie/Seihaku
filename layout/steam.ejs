@@ -5,12 +5,13 @@
 %>
 
 <div class="seihaku-page-container">
-  
-  <div class="page-header-block">
-    <span class="page-eyebrow font-mono">STEAM / <%= __('nav.steam') %></span>
-    <h1 class="page-title font-serif"><%= __('pages.steam_title') %></h1>
-    <p class="page-subtitle"><%= __('pages.steam_sub') %></p>
-  </div>
+  <%- partial('partial/page_masthead', {
+    title: __('pages.steam_title'),
+    subtitle: __('pages.steam_sub'),
+    eyebrow: 'STEAM / ' + __('nav.steam'),
+    watermark: 'Steam',
+    meta: steamList && steamList.length ? ('<strong>' + steamList.length + '</strong> ' + __('pages.steam_games')) : ''
+  }) %>
 
   <!-- 页面用户自定义导言 -->
   <% if (page.content && page.content.trim().length > 0) { %>
@@ -24,23 +25,25 @@
   <div class="steam-games-grid">
     <% if (steamList && steamList.length > 0) { %>
       <% steamList.forEach(function(game) { %>
-        <div class="steam-game-card">
-          <img src="<%- game.poster %>" alt="<%= game.title %>" class="steam-game-poster" loading="lazy">
+        <article class="steam-game-card seihaku-reveal" data-reveal>
+          <div class="steam-poster-frame">
+            <img src="<%- game.poster %>" alt="<%= game.title %>" class="steam-game-poster" loading="lazy">
+          </div>
           <div class="steam-game-body">
-            <h3 class="steam-game-title"><%= game.title %></h3>
+            <h2 class="steam-game-title font-serif"><%= game.title %></h2>
             
             <div class="steam-meta-pills">
               <span><i class="far fa-clock" style="margin-right: 4px;"></i> <%= game.playtime %></span>
-              <span>·</span>
+              <span aria-hidden="true">·</span>
               <span><i class="fas fa-trophy" style="color: #f59e0b; margin-right: 4px;"></i> <%= game.achievements %></span>
             </div>
 
-            <div style="font-size: 0.82rem; color: var(--text-secondary); display: flex; justify-content: space-between; align-items: center; margin-top: 4px;">
+            <div class="steam-game-footer">
               <span><%= game.genre %></span>
               <span class="steam-badge-clear"><i class="fas fa-check-circle"></i> <%= game.status %></span>
             </div>
           </div>
-        </div>
+        </article>
       <% }); %>
     <% } else { %>
       <div class="seihaku-empty-state" style="grid-column: 1 / -1;">
@@ -49,5 +52,4 @@
       </div>
     <% } %>
   </div>
-
 </div>

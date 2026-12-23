@@ -5,99 +5,277 @@
   var diffDays = siteStats.diffDays;
 
   var heroCfg = theme.hero || {};
-  var badgeWords = (heroCfg.badge_words && heroCfg.badge_words.length) ? heroCfg.badge_words : ["AI Agents", "Crafted Code", "Apple HIG"];
-  var authorName = config.author || (theme.author && theme.author.name) || "栖白";
+  var isFullscreen = heroCfg.fullscreen !== false;
+  var heroLayout = heroCfg.layout || 'editorial';
+  if (['editorial', 'centered', 'split'].indexOf(heroLayout) === -1) heroLayout = 'editorial';
+  var showPortrait = heroCfg.show_portrait !== false;
+  var showScrollCue = isFullscreen && heroCfg.scroll_cue !== false;
+  var parallaxEnabled = heroCfg.parallax !== false;
+
+  var authorName = (theme.author && theme.author.name) || config.author || config.title || "Blog";
+  var defaultBadges = String(__('hero.default_badges') || 'Design, Code, Writing, Life').split(',').map(function(w) { return w.trim(); }).filter(Boolean);
+  var badgeWords = (heroCfg.badge_words && heroCfg.badge_words.length) ? heroCfg.badge_words : defaultBadges;
+  var watermarkText = (heroCfg.watermark && String(heroCfg.watermark).trim()) ? String(heroCfg.watermark).trim() : authorName;
+  var rawOpacity = (typeof heroCfg.watermark_opacity === 'number' && isFinite(heroCfg.watermark_opacity)) ? heroCfg.watermark_opacity : 0.085;
+  var watermarkOpacity = Math.min(0.3, Math.max(0.02, rawOpacity));
+
+  // 可选自定义视差图层 (默认留空，主题开箱使用纯 CSS / 内联 SVG 水墨远景，不依赖任何专用图片素材)
+  var layersCfg = heroCfg.layers || {};
+  var sceneLayer = (layersCfg.scene && String(layersCfg.scene).trim()) ? String(layersCfg.scene).trim() : '';
+  var nearLayer = (layersCfg.near && String(layersCfg.near).trim()) ? String(layersCfg.near).trim() : '';
+  var darkInvert = layersCfg.dark_invert !== false;
+  function resolveLayerUrl(path) {
+    if (!path) return '';
+    if (/^(https?:)?\/\//i.test(path) || /^(data:|blob:)/i.test(path)) return path;
+    return url_for(path);
+  }
+
+  var subtitleRaw = (theme.slogan && theme.slogan.sub) || (theme.author && theme.author.description) || config.description || '';
+  var subtitleFormatted = (subtitleRaw && subtitleRaw === subtitleRaw.toUpperCase())
+    ? subtitleRaw.charAt(0).toUpperCase() + subtitleRaw.slice(1).toLowerCase()
+    : subtitleRaw;
+  var heroQuote = (heroCfg.quote && String(heroCfg.quote).trim()) || (theme.slogan && theme.slogan.primary) || '';
+  var h1Prefix = heroCfg.h1_prefix || __('hero.default_h1_prefix') || 'Writing about';
+  var h1Italic = heroCfg.h1_italic || __('hero.default_h1_italic') || 'ideas';
+  var h1Suffix = heroCfg.h1_suffix || __('hero.default_h1_suffix') || 'and craft';
+  var orbitalText = (heroCfg.orbital_text && String(heroCfg.orbital_text).trim()) || __('hero.orbital') || '';
+  if (heroCfg.show_orbital === false) orbitalText = '';
+  var sealText = (heroCfg.seal_text && String(heroCfg.seal_text).trim()) ? String(heroCfg.seal_text).trim() : '';
+  var scrollHint = __('hero.scroll_hint') || __('nav.skip_to_content') || 'Scroll down';
+
+  var heroClasses = [
+    'seihaku-hero-section',
+    isFullscreen ? 'is-fullscreen' : 'is-compact',
+    'is-layout-' + heroLayout
+  ];
+  if (!showPortrait) heroClasses.push('no-portrait');
+  if (sceneLayer) heroClasses.push('has-custom-scene');
+  if (sceneLayer && !darkInvert) heroClasses.push('no-scene-invert');
+  if (nearLayer) heroClasses.push('has-custom-near');
+
+  var badgeDelay = (typeof heroCfg.badge_delay === 'number' && heroCfg.badge_delay >= 600) ? Math.round(heroCfg.badge_delay) : 2400;
+  var heroWordsJson = JSON.stringify(badgeWords).replace(/</g, '\\u003c');
+  var heroSocialLabel = __('hero.social_aria') || 'Social links';
+  var avatarFallback = url_for('/images/avatar.svg');
 %>
 
-<section class="seihaku-hero-section">
-  <!-- 居中柔光氛围光晕 -->
-  <div class="seihaku-hero-backdrop-glow" aria-hidden="true"></div>
-
-  <!-- 居中圆环头像与悬浮光环 -->
-  <div class="seihaku-avatar-center-wrapper">
-    <img 
-      src="<%- url_for((theme.author && theme.author.avatar) || '/images/avatar.svg') %>" 
-      alt="<%= authorName %>" 
-      class="seihaku-avatar-center"
-      onerror="this.src='/images/avatar.svg'"
-    >
-  </div>
-
-  <!-- 首页核心标语主区域 (层级分明 · 雅致留白) -->
-  <div class="seihaku-hero-header">
-    <div class="hero-greeting-line">
-      <span class="hero-greeting-text"><%= heroCfg.greeting || __('hero.greeting') %> </span>
-      <span class="hero-author-highlight"><%= authorName %></span>
-      <span class="hero-wave-hand"><%= heroCfg.wave_emoji || "👋" %></span>
+<section
+  class="<%= heroClasses.join(' ') %>"
+  id="seihaku-hero-parallax"
+  aria-labelledby="seihaku-hero-title"
+  data-parallax="<%= parallaxEnabled %>"
+  style="--hero-watermark-opacity: <%= watermarkOpacity %>;"
+>
+  <!-- 1. 多平面 2.5D 视差景深舞台 (默认纯 CSS/SVG 水墨远景；可选挂载用户自备图层) -->
+  <div class="seihaku-parallax-stage" aria-hidden="true">
+    <!-- Plane 1: z-scene 远景 (内置抽象水墨山水 SVG 常驻兜底；配置 hero.layers.scene 后叠加用户自定义图层) -->
+    <div class="seihaku-parallax-layer seihaku-layer-scene" data-depth-x="8" data-depth-y="5" data-scroll-y="0.06" data-max-px="40" data-max-py="36">
+        <svg class="seihaku-default-scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden="true" focusable="false">
+          <defs>
+            <radialGradient id="seihaku-scene-halo" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="var(--color-accent)" stop-opacity="0.30"/>
+              <stop offset="55%" stop-color="var(--color-accent)" stop-opacity="0.10"/>
+              <stop offset="100%" stop-color="var(--color-accent)" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="seihaku-scene-ridge-far" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="currentColor" stop-opacity="0.055"/>
+              <stop offset="100%" stop-color="currentColor" stop-opacity="0.12"/>
+            </linearGradient>
+            <linearGradient id="seihaku-scene-ridge-mid" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="currentColor" stop-opacity="0.08"/>
+              <stop offset="100%" stop-color="currentColor" stop-opacity="0.16"/>
+            </linearGradient>
+            <linearGradient id="seihaku-scene-mist" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="var(--bg-base)" stop-opacity="0"/>
+              <stop offset="50%" stop-color="var(--bg-base)" stop-opacity="0.6"/>
+              <stop offset="100%" stop-color="var(--bg-base)" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <!-- 淡日 / 月晕 -->
+          <circle cx="1176" cy="286" r="250" fill="url(#seihaku-scene-halo)"/>
+          <circle cx="1176" cy="286" r="76" fill="var(--color-accent)" fill-opacity="0.13"/>
+          <circle cx="1176" cy="286" r="76" stroke="var(--color-accent)" stroke-opacity="0.2" stroke-width="1"/>
+          <!-- 远山层叠 -->
+          <path d="M0,650 C150,610 270,640 410,592 C545,546 640,608 780,628 C920,648 1020,586 1170,598 C1320,610 1450,558 1600,592 L1600,900 L0,900 Z" fill="url(#seihaku-scene-ridge-far)"/>
+          <!-- 中景山峦 -->
+          <path d="M0,730 C160,690 300,716 470,690 C620,667 740,722 900,742 C1060,762 1220,712 1380,708 C1480,706 1545,722 1600,714 L1600,900 L0,900 Z" fill="url(#seihaku-scene-ridge-mid)"/>
+          <!-- 山岚水雾 -->
+          <rect x="120" y="600" width="1360" height="46" rx="23" fill="url(#seihaku-scene-mist)" opacity="0.72"/>
+          <rect x="360" y="668" width="1120" height="34" rx="17" fill="url(#seihaku-scene-mist)" opacity="0.55"/>
+          <!-- 远空飞鸟 -->
+          <g stroke="currentColor" stroke-opacity="0.26" stroke-width="1.6" stroke-linecap="round" fill="none">
+            <path d="M980 238 q10 -8 20 0 q10 -8 20 0"/>
+            <path d="M1042 208 q8 -6 16 0 q8 -6 16 0"/>
+            <path d="M1108 252 q6 -4 12 0 q6 -4 12 0"/>
+          </g>
+        </svg>
+      <% if (sceneLayer) { %>
+        <img
+          src="<%- resolveLayerUrl(sceneLayer) %>"
+          alt=""
+          width="2560"
+          height="1440"
+          fetchpriority="high"
+          decoding="async"
+          class="seihaku-layer-img"
+          onerror="this.style.display='none'"
+        >
+      <% } %>
     </div>
-    <h1 class="hero-statement-main">
-      <span class="hero-statement-lead">
-        <span class="hero-orchestrate-text"><%= heroCfg.h1_prefix || "I orchestrate" %></span>
-        <span class="hero-ideas-italic"><%= heroCfg.h1_italic || "ideas" %></span>
-        <span class="hero-orchestrate-text"><%= heroCfg.h1_suffix || "into products with" %></span>
-      </span>
-      <span class="hero-statement-badge">
-        <span class="hero-twinkle-sparkle"><%= heroCfg.twinkle_icon || "✦" %></span>
-        <code class="seihaku-ai-badge">
-          <span id="typewriter-badge-text"><%= badgeWords[0] %></span>
-        </code>
-        <span class="hero-cursor-blink"></span>
-      </span>
-    </h1>
-  </div>
 
-  <!-- 大写等宽副标语 -->
-  <div class="seihaku-hero-subtitle">
-    <%= (theme.slogan && theme.slogan.sub) || 'A PRODUCT-MINDED ENGINEER BUILDING TRANQUIL INTERFACES AND AUTONOMOUS SYSTEMS.' %>
-  </div>
+    <!-- Plane 2: z-title 夹在远景与中/前景之间的 Z 轴巨型水墨水印标题 -->
+    <% if (watermarkText) { %>
+    <div class="seihaku-parallax-layer seihaku-layer-title" data-depth-x="16" data-depth-y="9" data-scroll-y="0.24" data-scroll-fade="true">
+      <span class="seihaku-hero-watermark font-serif"><%= watermarkText %></span>
+    </div>
+    <% } %>
 
-  <!-- 首页站长自身理念金句与统计 -->
-  <div class="seihaku-hero-quote-stats">
-    <div class="seihaku-hero-own-quote font-serif">
-      “<%= heroCfg.quote || (theme.slogan && theme.slogan.primary) || '于方寸留白处，栖息万物微光。' %>”
+    <!-- Plane 3: z-mid 全景水墨远山丘陵与雾霭轮廓 -->
+    <div class="seihaku-parallax-layer seihaku-layer-mid" data-depth-x="-15" data-depth-y="-8" data-scroll-y="0.18" data-min-py="-24">
+      <svg class="seihaku-mid-veranda" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" fill="none" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="seihaku-mid-ink-left" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="currentColor" stop-opacity="0.14"/>
+            <stop offset="100%" stop-color="currentColor" stop-opacity="0.36"/>
+          </linearGradient>
+          <linearGradient id="seihaku-mid-ink-right" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="currentColor" stop-opacity="0.2"/>
+            <stop offset="100%" stop-color="currentColor" stop-opacity="0.48"/>
+          </linearGradient>
+        </defs>
+        <!-- 左侧柔缓墨山近岸轮廓 -->
+        <path d="M0,900 L0,792 C95,774 185,786 285,814 C395,845 505,856 640,866 C760,875 880,884 1020,900 Z" fill="url(#seihaku-mid-ink-left)"/>
+        <!-- 右下低矮山石坡影，保持右侧留白通透 -->
+        <path d="M1140,900 C1230,864 1335,846 1445,834 C1515,826 1562,810 1600,790 L1600,900 Z" fill="url(#seihaku-mid-ink-right)"/>
+      </svg>
     </div>
 
-    <% if (heroCfg.show_stats !== false) { %>
-      <div class="seihaku-hero-stats-line">
-        <span><%= site.posts.length %> <%= __('hero.stats_posts') %></span>
-        <span>·</span>
-        <span><%= wordsInWan %> <%= __('hero.stats_words') %></span>
-        <span>·</span>
-        <span><%= diffDays %> <%= __('hero.stats_days') %></span>
+    <% if (nearLayer) { %>
+    <!-- Plane 4: z-near 可选透明通道近景图层 (由用户自行配置 hero.layers.near) -->
+    <div class="seihaku-parallax-layer seihaku-layer-near" data-depth-x="-24" data-depth-y="-16" data-scroll-y="-0.22" data-max-px="36" data-max-py="24">
+      <img
+        src="<%- resolveLayerUrl(nearLayer) %>"
+        alt=""
+        width="2560"
+        height="1440"
+        fetchpriority="low"
+        decoding="async"
+        class="seihaku-layer-img"
+        onerror="this.style.display='none'"
+      >
+    </div>
+    <% } %>
+  </div>
+
+  <!-- 2. 柔光呼吸层与底部羽化过渡 -->
+  <div class="seihaku-hero-paper-veil" aria-hidden="true"></div>
+
+  <!-- 3. 编辑感前景内容舞台 (落于左上至中央冷静留白气口) -->
+  <div class="seihaku-hero-stage">
+    <div class="seihaku-hero-editorial">
+      <header class="seihaku-hero-header">
+        <h1 class="hero-statement-main" id="seihaku-hero-title">
+          <span class="hero-statement-lead">
+            <%= h1Prefix %>
+            <%= h1Italic %>
+            <%= h1Suffix %>
+          </span>
+          <span class="hero-statement-token" id="typewriter-badge-text"><%= badgeWords[0] %></span>
+        </h1>
+      </header>
+
+      <% if (heroQuote) { %>
+      <p class="seihaku-hero-own-quote font-serif">
+        “<%= heroQuote %>”
+      </p>
+      <% } %>
+
+      <% if (subtitleFormatted) { %>
+      <p class="seihaku-hero-subtitle">
+        <%= subtitleFormatted %>
+      </p>
+      <% } %>
+
+      <div class="seihaku-hero-meta-actions">
+        <% if (heroCfg.show_stats !== false) { %>
+          <div class="seihaku-hero-stats-line">
+            <span><%= authorName %></span>
+            <span aria-hidden="true">·</span>
+            <span><%= site.posts.length %> <%= __('hero.stats_posts') %></span>
+            <span aria-hidden="true">·</span>
+            <span><%= wordsInWan %> <%= __('hero.stats_words') %></span>
+            <span aria-hidden="true">·</span>
+            <span><%= diffDays %> <%= __('hero.stats_days') %></span>
+          </div>
+        <% } %>
+
+        <% if (heroCfg.social && heroCfg.social.length > 0) { %>
+          <nav class="seihaku-social-icons-row" aria-label="<%= heroSocialLabel %>">
+            <% heroCfg.social.forEach(function(item) { %>
+              <a
+                href="<%- item.link %>"
+                target="<%= /^https?:/i.test(item.link || '') ? '_blank' : '_self' %>"
+                rel="noreferrer"
+                class="seihaku-icon-circle"
+                aria-label="<%= item.name %>"
+                title="<%= item.name %>"
+              >
+                <i class="<%= item.icon %>" aria-hidden="true"></i>
+              </a>
+            <% }); %>
+          </nav>
+        <% } %>
+      </div>
+    </div>
+
+    <!-- 右侧：雕塑感肖像与环绕诗行印章 -->
+    <% if (showPortrait) { %>
+      <div class="seihaku-hero-portrait-stage">
+        <div class="seihaku-portrait-frame">
+          <% if (orbitalText) { %>
+          <svg class="seihaku-orbital-text" viewBox="0 0 220 220" aria-hidden="true" focusable="false">
+            <defs>
+              <path id="seihaku-orbit-path" d="M 110, 110 m -88, 0 a 88,88 0 1,1 176,0 a 88,88 0 1,1 -176,0" />
+            </defs>
+            <text>
+              <textPath href="#seihaku-orbit-path" startOffset="0%">
+                <%= orbitalText %>
+              </textPath>
+            </text>
+          </svg>
+          <% } %>
+
+          <div class="seihaku-avatar-center-wrapper">
+            <img
+              src="<%- url_for((theme.author && theme.author.avatar) || '/images/avatar.svg') %>"
+              alt="<%= authorName %>"
+              class="seihaku-avatar-center"
+              width="140"
+              height="140"
+              fetchpriority="high"
+              onerror="this.onerror=null;this.src='<%= avatarFallback %>'"
+            >
+          </div>
+
+          <% if (sealText) { %>
+          <span class="seihaku-seal-mark font-serif" aria-hidden="true"><%= sealText %></span>
+          <% } %>
+        </div>
       </div>
     <% } %>
   </div>
 
-  <!-- 极简圆形线框社交图标列表 (完全由配置文件数据驱动) -->
-  <% if (heroCfg.social && heroCfg.social.length > 0) { %>
-    <div class="seihaku-social-icons-row">
-      <% heroCfg.social.forEach(function(item) { %>
-        <a 
-          href="<%- item.link %>" 
-          target="<%= item.link.startsWith('http') ? '_blank' : '_self' %>" 
-          rel="noreferrer" 
-          class="seihaku-icon-circle" 
-          aria-label="<%= item.name %>"
-          title="<%= item.name %>"
-        >
-          <i class="<%= item.icon %>"></i>
-        </a>
-      <% }); %>
-    </div>
+  <!-- 4. 全屏首屏底部极简水墨垂线轻触引导 -->
+  <% if (showScrollCue) { %>
+    <a href="#content-stream" class="seihaku-hero-scroll-stem" aria-label="<%= scrollHint %>">
+      <span class="scroll-stem-line" aria-hidden="true"></span>
+      <span class="scroll-stem-drop" aria-hidden="true"></span>
+    </a>
   <% } %>
-
-  <!-- 底部轻柔向下滚动指示器 -->
-  <a href="#content-stream" class="hero-scroll-cue" aria-label="SCROLL">
-    <span>SCROLL</span>
-    <svg class="hero-scroll-cue-arrow" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-      <polyline points="6 9 12 15 18 9"></polyline>
-    </svg>
-  </a>
 </section>
 
-<!-- 动态打字机词汇传递脚本 -->
+<!-- 动态词汇传递脚本 -->
 <script>
-  window.__SEIHAKU_WORDS = <%- JSON.stringify(badgeWords) %>;
-  window.__SEIHAKU_BADGE_SPEED = <%= heroCfg.badge_speed || 90 %>;
-  window.__SEIHAKU_BADGE_DELAY = <%= heroCfg.badge_delay || 2400 %>;
+  window.__SEIHAKU_WORDS = <%- heroWordsJson %>;
+  window.__SEIHAKU_BADGE_DELAY = <%= badgeDelay %>;
 </script>

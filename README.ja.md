@@ -16,8 +16,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/kuailiaojie/Seihaku/releases/tag/v0.2.0"><img src="https://img.shields.io/badge/Release-v0.2.0-emerald.svg?style=flat-square" alt="Release v0.2.0"></a>
-  <a href="https://www.npmjs.com/package/hexo-theme-seihaku"><img src="https://img.shields.io/badge/npm-hexo--theme--seihaku-cb3837.svg?style=flat-square" alt="npm package"></a>
+  <a href="https://github.com/kuailiaojie/Seihaku/releases/tag/v0.3.0"><img src="https://img.shields.io/badge/Release-v0.3.0-emerald.svg?style=flat-square" alt="Release v0.3.0"></a>
+  <a href="https://www.npmjs.com/package/@kuailiaojie/hexo-theme-seihaku"><img src="https://img.shields.io/badge/npm-@kuailiaojie%2Fhexo--theme--seihaku-cb3837.svg?style=flat-square" alt="npm package"></a>
   <a href="https://opensource.org/licenses/MIT"><img src="https://img.shields.io/badge/License-MIT-amber.svg?style=flat-square" alt="License: MIT"></a>
   <a href="https://hexo.io/"><img src="https://img.shields.io/badge/Hexo-%E2%89%A5%207.0.0-blue.svg?style=flat-square" alt="Hexo Version"></a>
   <a href="#-三言語国際化対応-internationalization"><img src="https://img.shields.io/badge/i18n-zh--CN%20%7C%20en%20%7C%20ja-rose.svg?style=flat-square" alt="i18n"></a>
@@ -87,7 +87,7 @@
 Hexo サイトのルートディレクトリで実行します：
 
 ```bash
-npm install hexo-theme-seihaku --save
+npm install hexo-theme-seihaku@npm:@kuailiaojie/hexo-theme-seihaku --save
 ```
 
 ### 方法 B: GitHub からクローン
@@ -115,7 +115,7 @@ language: ja # 選択肢: zh-CN | en | ja
 npx hexo seihaku:init
 ```
 
-> ルートディレクトリにテーマ本体と完全に分離された `_config.seihaku.yml` が自動生成され、15 の専用ページ構造がセットアップされます。テーマ更新時も設定が衝突しません。
+> ルートディレクトリにテーマ本体と完全に分離された `_config.seihaku.yml` が自動生成され、16 の専用ページ構造がセットアップされます。テーマ更新時も設定が衝突しません。
 
 ### 4. ローカルサーバーを起動
 
@@ -129,7 +129,7 @@ npx hexo server
 
 ## 🏛️ 専用ページマトリックス (Showcase Matrix)
 
-栖白は導入直後から 15 の専用ページを提供します：
+栖白は導入直後から 16 の専用ページを提供します：
 
 | ルート | ページ名 | 特徴 |
 | :--- | :--- | :--- |
@@ -137,6 +137,7 @@ npx hexo server
 | `/archives/` | **記事一覧** | 時系列タイムライン、文字数統計、カテゴリータグフィルター |
 | `/notes/` | **微語手記** | ひらめきや思索のカードストリーム、即時検索とトピック分類 |
 | `/timeline/` | **時の軌跡** | 執筆と日常の思索が交差するデュアル年表 |
+| `/thinking/` | **思索の間** | カテゴリー・タグで自動集約される深層思索コラム |
 | `/categories/` | **カテゴリー一覧** | 構造化された技術マニュアルと読書案内 |
 | `/tags/` | **タグギャラリー** | カプセルタグクラウドと関連記事一覧 |
 | `/docs/` | **ドキュメント** | 体系的なエンジニアリング設計マニュアル・連載コラム |
@@ -148,59 +149,130 @@ npx hexo server
 | `/friends/` | **友隣リンク集** | エレガントなリンクカードと相互リンク案内 |
 | `/friendcircle/`| **友隣の輪** | 友人の RSS を自動アグリゲーションした分散型タイムライン |
 | `/guestbook/` | **芳名帳** | 余白の木霊板。Waline / Twikoo / Giscus コメントシステムに対応 |
-| `/about/` | **栖白について** | プロフィール、空間拍動メトリクス、ソーシャルバッジ群 |
+| `/about/` | **このブログについて** | プロフィール、サイト指標、ソーシャルバッジ群 |
 
 ---
 
 ## ⚙️ 設定の分離仕様 (`_config.seihaku.yml`)
 
-カスタマイズ項目はすべてルートの `_config.seihaku.yml` で管理できます：
+テーマのデフォルト値は汎用サンプルです（個人ブランドや専用 Hero 画像は含みません）。`npx hexo seihaku:init` 実行後は、サイトルートの `_config.seihaku.yml` に設定をまとめておくとテーマ更新時も上書きされません：
 
 ```yaml
-# 1. ブランドとアイデンティティ
+# 1. ブランドと外観
 author:
-  name: "栖白"
+  name: ""                  # 空ならサイト _config.yml の author を使用
+  title: "Writer & Creator"
   avatar: "/images/avatar.svg"
-  signature: "浮生に息抜き、余白を以て度とす。"
+  description: "A calm personal blog for essays, notes and ideas."
+slogan:
+  primary: "Write quietly. Think deeply."   # 空なら非表示
+  sub: "Essays, notes and small experiments."
 style:
-  preset: "sakura" # sakura (桜) | bamboo (竹青) | indigo (藍) | charcoal (墨)
+  accent_color: ""          # 空ならプリセット色を使用
+  preset: "sakura"          # sakura | bamboo | indigo | charcoal
 
-# 2. トップダイナミックアイランド
-island:
-  enable: true
-  music:
-    enable: true
-    title: "Tranquil Flow"
-    artist: "Seihaku"
+# 2. ヘッダーとフッター
+header:
+  hero_transparent: true
+  cinema_hide_on_hero: false
+footer:
+  since: 2024
+  start_date: ""            # 空なら since 年から経過日数を計算
+  custom_text: ""           # 空なら slogan.primary を再利用
+  icp: ""
 
-# 3. ホームストリーム
+# 3. フルスクリーン 2.5D パララックス Hero
 hero:
-  greeting: "Hi, I'm"
-  typing_texts: ["Fluid UI Design.", "Minimalist Engineering.", "Digital Tranquility."]
-hitokoto:
   enable: true
-  auto_refresh: true
-  interval: 8500
+  fullscreen: true
+  layout: "editorial"       # editorial | centered | split
+  watermark: ""             # 空なら著者名を使用
+  watermark_opacity: 0.085
+  parallax: true
+  parallax_intensity: 1.0
+  show_portrait: true
+  scroll_cue: true
+  h1_prefix: ""             # 空なら現在言語のデフォルト文案
+  h1_italic: ""
+  h1_suffix: ""
+  badge_words: []           # 空なら現在言語のデフォルト語彙
+  badge_delay: 2400
+  quote: ""                 # 空なら slogan.primary
+  orbital_text: ""          # 空なら現在言語のデフォルト装飾文字
+  show_orbital: true
+  seal_text: ""             # 縦書き印章テキスト。空なら非表示
+  show_stats: true
+  layers:
+    scene: ""               # 任意：不透明 16:9 の背景画像（WebP/PNG、300KB 以下推奨）
+    near: ""                # 任意：透過 PNG/WebP の前景レイヤー
+    dark_invert: true       # ダークモードで自動反転。カラー画像や暗色画像は false
+  social: []                # 例: [{ name: "GitHub", icon: "fab fa-github", link: "https://github.com/you" }]
 
-# 4. コードブロック
-code_block:
-  mac_dots: true
-  copy_button: true
-  word_wrap: true
-  height_limit: 380
+# 4. ページヘッダー・記事・ギャラリー
+pages:
+  masthead_style: "editorial" # editorial | centered | minimal
+  masthead_watermark: true
+  show_eyebrow: false
+post:
+  default_cover: ""         # 関連記事の予備カバー。空なら非表示
+  cover_parallax: true
+  drop_cap: false
+  copyright:
+    enable: true
+    copy_attribution: false # 長文コピー時に著者・出典を追記（デフォルト無効）
+ai_summary:
+  enable: false             # デフォルト無効。有効にすると要約カードを表示
+  model_label: "AI"
+  api_url: ""               # 安全なプロキシ URL。空ならローカル要約のみ
+portfolio:
+  featured_first: true
+photos:
+  layout: "masonry"         # masonry | grid
 
-# 5. 友隣 RSS 自動同期
+# 5. 機能スイッチ
+features:
+  preloader:
+    enable: false           # デフォルト無効。初回表示を遮らない
+  petal_breeze:
+    enable: true
+    petal_count: 10
+  scroll_reveal:
+    enable: true
+  offline_file_protocol: true # 相対パス出力。サブディレクトリ配備や file:// に対応
+  code_block:
+    mac_dots: true
+    copy_button: true
+    word_wrap: true
+    height_limit: 380
+
+# 6. 友隣の輪 RSS 自動集約
 friendcircle:
   enable: true
   auto_sync: true
   limit: 25
-  sources:
-    - name: "Innei"
-      url: "https://innei.in"
-      feed: "https://innei.in/feed"
+  sources: []
 ```
 
----
+### 🖼️ カスタム Hero レイヤー（任意・デフォルトでは画像不要）
+
+デフォルトの Hero はテーマ内蔵のインライン SVG と CSS グラデーションだけで構成され、**専用画像を同梱せず、画像リクエストも発生しません**。独自のビジュアルにしたい場合：
+
+1. Midjourney、DALL·E、GPT Image、Nano Banana、Stable Diffusion、Figma など任意の画像ツールで 16:9（推奨 2560×1440）の画像を生成し、左側にテキスト用の余白を確保します。WebP（300KB 以下）でサイトの `source/images/hero-scene.webp` に保存します。
+2. 必要なら同じキャンバスサイズの**透過**PNG/WebP（右上に枝葉や幾何学装飾など）を作成し、`source/images/hero-near.webp` に保存します。
+3. `_config.seihaku.yml` で有効化します：
+
+```yaml
+hero:
+  layers:
+    scene: "/images/hero-scene.webp"
+    near: "/images/hero-near.webp"
+    dark_invert: true   # 水墨・モノクロ画は true、カラー画や暗色専用画は false
+```
+
+- `scene` は不透明 16:9 の背景画像です。読み込みに失敗しても内蔵の水墨 SVG が表示されるため、破損や空白にはなりません。
+- `near` は任意の透過前景レイヤーです。右上寄りの構図がおすすめで、空なら描画されません。
+- `dark_invert: true` はダークモードで `scene` を自動反転・色相補正します。フルカラーまたは暗色前提の画像では `false` にすると、わずかな減光のみで元の色を保ちます。
+- 外部画像 URL も利用できます。画像は圧縮し、大きな原本をテーマリポジトリへコミットしないでください。
 
 ## 🛠️ テーマ CLI コマンド
 

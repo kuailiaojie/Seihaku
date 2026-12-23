@@ -13,7 +13,7 @@
   let height = (canvas.height = window.innerHeight);
 
   const petalCfg = (window.__SEIHAKU_FEATURES__ && window.__SEIHAKU_FEATURES__.petal_breeze) || {};
-  const petalCount = petalCfg.petal_count || 14; // 克制余白原则：默认 14 片轻巧花瓣
+  const petalCount = petalCfg.petal_count || 10; // 克制余白原则：默认 10 片轻巧花瓣
   const enableRepel = petalCfg.mouse_repel !== false;
   const petals = [];
 

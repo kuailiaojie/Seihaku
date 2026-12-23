@@ -16,27 +16,26 @@
     else if (item.status === 'wish') wishCount++;
     else finishedCount++;
   });
+
+  var biliExtraHtml = '';
+  if (biliCfg.enable && biliVmid) {
+    biliExtraHtml = '<a href="https://space.bilibili.com/' + biliVmid + '" target="_blank" rel="noopener noreferrer" class="bangumi-bili-badge" title="' + __('pages.bangumis_sync_badge') + '">'
+      + '<i class="fab fa-bilibili" style="color: #00aeec; font-size: 1.05em;"></i>'
+      + '<span>' + __('pages.bangumis_sync_badge') + '</span>'
+      + '<span class="bili-badge-total">' + __('pages.bangumis_total_tracked', bangumisList.length) + '</span>'
+      + '</a>';
+  }
 %>
 
 <div class="seihaku-page-container">
-  
-  <div class="page-header-block">
-    <span class="page-eyebrow font-mono">BANGUMIS / <%= __('nav.bangumis') %></span>
-    <h1 class="page-title font-serif"><%= __('pages.bangumis_title') %></h1>
-    <p class="page-subtitle"><%= __('pages.bangumis_sub') %></p>
-
-    <!-- Bilibili 平台 API 数据接入指示条 -->
-    <% if (biliCfg.enable && biliVmid) { %>
-      <div class="bangumi-platform-badge-bar">
-        <a href="https://space.bilibili.com/<%= biliVmid %>" target="_blank" rel="noopener noreferrer" class="bangumi-bili-badge" title="前往 Bilibili 个人主页查看全部动态">
-          <i class="fab fa-bilibili" style="color: #00aeec; font-size: 1.1em;"></i>
-          <span><%= __('pages.bangumis_sync_badge') %> (UID: <%= biliVmid %>)</span>
-          <span class="bili-badge-total"><%= __('pages.bangumis_total_tracked', bangumisList.length) %></span>
-          <i class="fas fa-external-link-alt" style="font-size: 0.75em; opacity: 0.6; margin-left: 2px;"></i>
-        </a>
-      </div>
-    <% } %>
-  </div>
+  <%- partial('partial/page_masthead', {
+    title: __('pages.bangumis_title'),
+    subtitle: __('pages.bangumis_sub'),
+    eyebrow: 'BANGUMIS / ' + __('nav.bangumis'),
+    watermark: __('nav.bangumis'),
+    meta: '<strong>' + bangumisList.length + '</strong> ' + __('hero.stats_posts'),
+    extraHtml: biliExtraHtml
+  }) %>
 
   <!-- 页面用户自定义导言 -->
   <% if (page.content && page.content.trim().length > 0) { %>
@@ -76,7 +75,8 @@
     <!-- 实时搜索输入框 -->
     <div class="bangumi-search-box">
       <i class="fas fa-search search-icon"></i>
-      <input type="text" id="bangumi-search-input" placeholder="<%= __('search.placeholder') %>" autocomplete="off">
+      <input type="text" id="bangumi-search-input" placeholder="<%= __('search.placeholder') %>" autocomplete="off" aria-label="<%= __('search.placeholder') %>">
+      <button type="button" class="bangumi-search-clear" id="bangumi-search-clear" title="<%= __('pages.bangumis_clear_search') %>" aria-label="<%= __('pages.bangumis_clear_search') %>" style="display: none;">×</button>
     </div>
   </div>
 
@@ -95,17 +95,21 @@
             ? Math.min(100, Math.round((item.current_ep / item.total_eps) * 100)) 
             : 100;
         %>
-        <div class="bangumi-card" data-status="<%= item.status || 'finished' %>" data-title="<%= (item.title || '').toLowerCase() %>" data-type="<%= (item.type || '').toLowerCase() %>">
+        <div class="bangumi-card seihaku-reveal" data-reveal data-status="<%= item.status || 'finished' %>" data-title="<%= (item.title || '').toLowerCase() %>" data-type="<%= (item.type || '').toLowerCase() %>">
           <div class="bangumi-cover-box">
             <!-- referrerpolicy="no-referrer" 防止防盗链返回 403 -->
             <img src="<%- item.cover %>" alt="<%= item.title %>" referrerpolicy="no-referrer" loading="lazy">
-            <span class="bangumi-status-badge <%= item.status || 'finished' %>"><%= statusText %></span>
-            <% if (item.badge) { %>
-              <span class="bangumi-corner-badge"><%= item.badge %></span>
-            <% } %>
           </div>
 
           <div class="bangumi-info-body">
+            <div class="bangumi-status-line">
+              <span class="bangumi-status-dot <%= item.status || 'finished' %>" aria-hidden="true"></span>
+              <span class="bangumi-status-text"><%= statusText %></span>
+              <% if (item.badge) { %>
+                <span aria-hidden="true">·</span>
+                <span><%= item.badge %></span>
+              <% } %>
+            </div>
             <h3 class="bangumi-title font-serif">
               <a href="<%- item.url || (biliVmid ? 'https://space.bilibili.com/' + biliVmid : '#') %>" target="_blank" rel="noopener noreferrer" title="<%= item.title %>">
                 <%= item.title %>
@@ -189,9 +193,23 @@
       });
     });
 
+    const searchClearBtn = document.getElementById('bangumi-search-clear');
     if (searchInput) {
       searchInput.addEventListener('input', (e) => {
         currentKeyword = e.target.value.trim().toLowerCase();
+        if (searchClearBtn) {
+          searchClearBtn.style.display = currentKeyword ? 'flex' : 'none';
+        }
+        applyFilter();
+      });
+    }
+
+    if (searchClearBtn && searchInput) {
+      searchClearBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        currentKeyword = '';
+        searchClearBtn.style.display = 'none';
+        searchInput.focus();
         applyFilter();
       });
     }

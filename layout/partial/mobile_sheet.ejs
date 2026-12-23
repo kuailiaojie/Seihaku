@@ -47,16 +47,19 @@
   var accordionGroups = navMenu.filter(function(item) {
     return item.children && item.children.length > 0;
   });
+  var singleNavItems = navMenu.filter(function(item) {
+    return !item.children || item.children.length === 0;
+  });
 %>
 <div id="mobile-more-sheet-backdrop" class="mobile-sheet-backdrop" aria-hidden="true"></div>
-<aside id="mobile-more-sheet" class="mobile-more-sheet" aria-modal="true" role="dialog" aria-label="<%= __('nav.more') %>">
+<aside id="mobile-more-sheet" class="mobile-more-sheet" aria-modal="true" role="dialog" aria-label="<%= __('nav.sheet_title') %>" aria-hidden="true" inert>
   <div class="mobile-sheet-handle-bar">
     <div class="mobile-sheet-drag-handle"></div>
   </div>
   <div class="mobile-sheet-header">
     <div class="mobile-sheet-title-group">
-      <div class="mobile-sheet-title font-serif"><%= __('nav.more') %> · 全站导航</div>
-      <div class="mobile-sheet-subtitle font-mono">ALL PILLARS & SECTIONS</div>
+      <div class="mobile-sheet-title font-serif"><%= __('nav.sheet_title') %></div>
+      <div class="mobile-sheet-subtitle font-mono"><%= __('nav.sheet_subtitle') %></div>
     </div>
     <div class="mobile-sheet-actions">
       <% if (!theme.features || !theme.features.search || theme.features.search.enable !== false) { %>
@@ -69,7 +72,7 @@
         <i class="fas fa-moon"></i>
         <span><%= __('header.theme_toggle') %></span>
       </button>
-      <button type="button" class="mobile-sheet-close-btn" id="mobile-sheet-close-btn" aria-label="<%= __('search.esc') %>">
+      <button type="button" class="mobile-sheet-close-btn" id="mobile-sheet-close-btn" aria-label="<%= __('js.close') %>">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
           <line x1="18" y1="6" x2="6" y2="18"></line>
           <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -78,6 +81,31 @@
     </div>
   </div>
   <div class="mobile-sheet-body">
+    <!-- 快捷直达独立顶层导航 (Quick Navigation) -->
+    <% if (singleNavItems && singleNavItems.length > 0) { %>
+      <div class="mobile-sheet-section mobile-quick-nav-section">
+        <div class="mobile-quick-nav-heading font-mono">
+          <span class="sheet-sparkle">✦</span>
+          <span><%= __('nav.quick_nav') %></span>
+        </div>
+        <div class="mobile-sheet-grid is-quick-grid">
+          <% singleNavItems.forEach(function(item) { %>
+            <%
+              var sLabel = resolveNavTitle(item.name);
+            %>
+            <a href="<%- url_for(item.url || '/') %>" class="mobile-sheet-item-card <%= item.isActive ? 'active' : '' %>"<%- item.isActive ? ' aria-current="page"' : '' %>>
+              <div class="sheet-item-icon">
+                <i class="<%= item.icon || 'fas fa-compass' %>"></i>
+              </div>
+              <div class="sheet-item-info">
+                <div class="sheet-item-name font-serif"><%= sLabel %></div>
+              </div>
+            </a>
+          <% }); %>
+        </div>
+      </div>
+    <% } %>
+
     <!-- 折叠手风琴群组 (Collapsible Accordion Groups) -->
     <% accordionGroups.forEach(function(group, gIdx) { %>
       <%
@@ -85,7 +113,7 @@
         var groupLabel = resolveNavTitle(group.name);
       %>
       <div class="mobile-sheet-section mobile-accordion-section <%= isGroupExpanded ? 'is-expanded' : '' %>" data-group-index="<%= gIdx %>">
-        <button type="button" class="mobile-accordion-header" aria-expanded="<%= isGroupExpanded ? 'true' : 'false' %>">
+        <button type="button" class="mobile-accordion-header" id="mobile-accordion-btn-<%= gIdx %>" aria-expanded="<%= isGroupExpanded ? 'true' : 'false' %>" aria-controls="mobile-accordion-body-<%= gIdx %>">
           <div class="accordion-header-left">
             <span class="sheet-sparkle">✦</span>
             <span class="accordion-group-name font-mono"><%= groupLabel %></span>
@@ -100,13 +128,13 @@
             </svg>
           </div>
         </button>
-        <div class="mobile-accordion-body">
+        <div class="mobile-accordion-body" id="mobile-accordion-body-<%= gIdx %>" aria-hidden="<%= isGroupExpanded ? 'false' : 'true' %>">
           <div class="mobile-sheet-grid">
             <% (group.children || []).forEach(function(subItem) { %>
               <%
                 var subLabel = resolveSubTitle(subItem.name);
               %>
-              <a href="<%- url_for(subItem.url) %>" class="mobile-sheet-item-card <%= subItem.isActive ? 'active' : '' %>">
+              <a href="<%- url_for(subItem.url) %>" class="mobile-sheet-item-card <%= subItem.isActive ? 'active' : '' %>"<%- subItem.isActive ? ' aria-current="page"' : '' %>>
                 <div class="sheet-item-icon">
                   <i class="<%= subItem.icon || 'fas fa-compass' %>"></i>
                 </div>

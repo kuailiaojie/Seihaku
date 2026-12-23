@@ -17,13 +17,34 @@ document.addEventListener("DOMContentLoaded", function () {
   let isExitingZoom = false;
 
   const i18n = window.__SEIHAKU_I18N__ || {};
-  const txtCopy = i18n.codeCopy || "复制";
-  const txtCopied = i18n.codeCopied || "已复制";
-  const txtZoom = i18n.codeZoom || "放大";
-  const txtExpand = i18n.codeExpand || "展开全部代码";
-  const txtCollapse = i18n.codeCollapse || "收起代码";
-  const txtWrap = i18n.codeWrap || "自动换行";
-  const txtUnwrap = i18n.codeUnwrap || "取消换行";
+  const txtCopy = i18n.codeCopy || "Copy";
+  const txtCopied = i18n.codeCopied || "Copied";
+  const txtZoom = i18n.codeZoom || "Zoom";
+  const txtExpand = i18n.codeExpand || "Expand code";
+  const txtCollapse = i18n.codeCollapse || "Collapse code";
+  const txtWrap = i18n.codeWrap || "Wrap lines";
+  const txtUnwrap = i18n.codeUnwrap || "Unwrap lines";
+  const txtZoomHint = i18n.codeZoomHint || "Click to zoom";
+  const txtCloseHint = i18n.codeCloseHint || "Double-click to close";
+  const txtExpandLines = i18n.codeExpandLines || "Expand all code (%s lines)";
+
+  function copyCodeText(text, done) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(function () { done(); });
+      return;
+    }
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+    } catch (e) {}
+    done();
+  }
 
   function restoreZoomedBlock() {
     if (currentlyZoomedBlock && currentPlaceholder && currentPlaceholder.parentNode) {
@@ -176,9 +197,9 @@ document.addEventListener("DOMContentLoaded", function () {
     const dots = document.createElement("div");
     dots.className = "code-mac-dots";
     dots.innerHTML = `
-      <span class="mac-dot dot-red dot-close" title="双击关闭放大"></span>
+      <span class="mac-dot dot-red dot-close" title="${txtCloseHint}"></span>
       <span class="mac-dot dot-yellow dot-min"></span>
-      <span class="mac-dot dot-green dot-max" title="点击放大聚焦"></span>
+      <span class="mac-dot dot-green dot-max" title="${txtZoomHint}"></span>
     `;
 
     // 2. 中间语言名称
@@ -316,7 +337,7 @@ document.addEventListener("DOMContentLoaded", function () {
         codeText = codeElem ? codeElem.innerText : block.innerText;
       }
 
-      navigator.clipboard.writeText(codeText).then(function () {
+      copyCodeText(codeText, function () {
         copyBtn.classList.add("is-copied");
         copyBtn.innerHTML = `
           <svg class="copy-svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -398,7 +419,7 @@ document.addEventListener("DOMContentLoaded", function () {
             const rawTxt = isHighlight ? block.innerText : scrollWrapper.innerText;
             lineCount = (rawTxt || "").split("\n").length;
           }
-          const expandLabel = lineCount > 1 ? `${txtExpand} (${lineCount} 行)` : txtExpand;
+          const expandLabel = lineCount > 1 ? txtExpandLines.replace("%s", lineCount) : txtExpand;
 
           // 创建底部渐变毛玻璃遮罩及展开按钮
           const mask = document.createElement("div");

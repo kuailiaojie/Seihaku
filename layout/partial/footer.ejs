@@ -1,6 +1,6 @@
 <%
   var footerCfg = theme.footer || {};
-  var authorName = config.author || (theme.author && theme.author.name) || '栖白';
+  var authorName = (theme.author && theme.author.name) || config.author || config.title || 'Blog';
   var siteStats = typeof seihaku_site_stats === 'function' ? seihaku_site_stats() : { postCount: site.posts.length, wordsInWan: '0.0', diffDays: 1, yearDisplay: new Date().getFullYear() };
   var yearDisplay = siteStats.yearDisplay;
   var wordsInWan = siteStats.wordsInWan;
@@ -43,7 +43,11 @@
     }
   ];
 
-  var columns = (footerCfg.columns && footerCfg.columns.length) ? footerCfg.columns : defaultColumns;
+  var rawColumns = (footerCfg.columns && footerCfg.columns.length) ? footerCfg.columns : defaultColumns;
+  var heroSocialList = (theme.hero && theme.hero.social) || [];
+  var columns = rawColumns.filter(function(col) {
+    return !col.social || heroSocialList.length > 0;
+  });
 %>
 
 <footer class="seihaku-footer-root" role="contentinfo">
@@ -56,9 +60,12 @@
           <span class="brand-flower">🍃</span>
           <span class="brand-text"><%= config.title || authorName %></span>
         </a>
+        <% var footerSlogan = footerCfg.custom_text || (theme.slogan && theme.slogan.primary) || ''; %>
+        <% if (footerSlogan) { %>
         <span class="footer-slogan-text">
-          <%= footerCfg.custom_text || (theme.slogan && theme.slogan.primary) || '浮生偷闲，以白为度。落樱成诗，微澜生辉。' %>
+          <%= footerSlogan %>
         </span>
+        <% } %>
       </div>
 
       <div class="footer-stats-badges">
@@ -66,12 +73,12 @@
           <span class="stat-pulse-dot"></span>
           <span><%= __('footer.running_days') %> <strong><%= diffDays %></strong> <%= __('footer.days') %></span>
         </div>
-        <div class="footer-stat-pill" title="Creative Stats">
+        <div class="footer-stat-pill" title="<%= __('footer.creative_stats') %>">
           <i class="far fa-edit"></i>
           <span><strong><%= site.posts.length %></strong> <%= __('hero.stats_posts') %> · <strong><%= wordsInWan %></strong> <%= __('hero.stats_words') %></span>
         </div>
         <% if (theme.analytics && theme.analytics.busuanzi && theme.analytics.busuanzi.enable !== false) { %>
-          <div class="footer-stat-pill" title="全站访客与浏览量统计">
+          <div class="footer-stat-pill" title="<%= __('footer.busuanzi_title') %>">
             <i class="far fa-eye" style="margin-right: 4px;"></i>
             <span id="busuanzi_container_site_pv"><span id="busuanzi_value_site_pv">--</span> PV</span>
             <span style="opacity: 0.35; margin: 0 4px;">·</span>
@@ -89,19 +96,14 @@
           <h4 class="footer-col-title font-mono"><%= col.title %></h4>
           <ul class="footer-link-list">
             <% if (col.social) { %>
-              <% if (theme.hero && theme.hero.social) { %>
-                <% theme.hero.social.slice(0, 5).forEach(function(item) { %>
-                  <li>
-                    <a href="<%- item.link %>" target="_blank" rel="noopener noreferrer">
-                      <i class="<%= item.icon %>" style="margin-right: 6px; font-size: 0.88em;"></i>
-                      <%= item.name %>
-                    </a>
-                  </li>
-                <% }); %>
-              <% } else { %>
-                <li><a href="https://github.com" target="_blank" rel="noopener"><i class="fab fa-github"></i> GitHub</a></li>
-                <li><a href="https://x.com" target="_blank" rel="noopener"><i class="fab fa-x-twitter"></i> X (Twitter)</a></li>
-              <% } %>
+              <% heroSocialList.slice(0, 5).forEach(function(item) { %>
+                <li>
+                  <a href="<%- item.link %>"<%- /^https?:/i.test(item.link || '') ? ' target="_blank" rel="noopener noreferrer"' : '' %>>
+                    <i class="<%= item.icon %>" style="margin-right: 6px; font-size: 0.88em;"></i>
+                    <%= item.name %>
+                  </a>
+                </li>
+              <% }); %>
             <% } else if (col.links) { %>
               <% col.links.forEach(function(lnk) { %>
                 <li>
@@ -122,7 +124,7 @@
       <div class="footer-copyright-text">
         <span>&copy; <%= yearDisplay %> <strong><%= authorName %></strong>.</span>
         <span class="footer-divider-dot">·</span>
-        <span>Crafted with tranquility & typography.</span>
+        <span><%= __('footer.crafted') %></span>
         
         <% if (footerCfg.icp) { %>
           <span class="footer-divider-dot">·</span>

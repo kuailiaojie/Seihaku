@@ -3,6 +3,9 @@
    ============================================================================== */
 
 :root, :root[data-theme="dark"] {
+  color-scheme: dark;
+  accent-color: var(--color-accent);
+
   /* ----------------------------------------------------------------------------
      1. 暗色模式基调 (墨夜暖炭底色)
      ---------------------------------------------------------------------------- */
@@ -17,8 +20,8 @@
 
   --text-primary: #ede8e3;        /* 暖月白正文 */
   --text-secondary: #a8a29a;      /* 暮云暖灰次要文本 */
-  --text-tertiary: #6b6660;       /* 弱化暗灰 */
-  --text-muted: #57524c;
+  --text-tertiary: #928b84;       /* 弱化暖灰 (提升暗色模式对比度至 WCAG AA 4.5:1+) */
+  --text-muted: #6b655f;
 
   /* 核心强调色与现代动态派生变量 (自适应自定义与色板预设) */
   --color-accent: #dd996e;
@@ -42,8 +45,12 @@
 
   --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.4);
   --shadow-md: 0 8px 24px -4px rgba(0, 0, 0, 0.5);
-  --shadow-glow: 0 0 24px rgba(221, 153, 110, 0.18);
+  --shadow-glow: 0 0 24px color-mix(in srgb, var(--color-accent) 18%, transparent);
   --avatar-glow: 0 0 0 1px rgba(255,255,255,0.1), 0 0 32px rgba(180, 200, 255, 0.15);
+
+  --scrollbar-thumb: #7a746d;
+  --scrollbar-thumb-hover: #968f87;
+  --scrollbar-track: transparent;
 
   /* 字体族 */
   --font-serif: "LXGW WenKai", "Source Han Serif SC", "Noto Serif CJK SC", "Songti SC", serif;
@@ -96,6 +103,8 @@
    2. 浅色模式基调 (暖宣米白底色)
    ------------------------------------------------------------------------------ */
 :root[data-theme="light"] {
+  color-scheme: light;
+
   --bg-base: #fefdfa;             /* 暖宣米白 */
   --bg-primary: #fefdfa;          /* 主底色别名 */
   --bg-surface: #ffffff;          /* 纯净白卡片 */
@@ -114,16 +123,16 @@
   --color-accent-rgb: 170, 94, 38;
   --accent: #aa5e26;
   --accent-hover: #914d1c;
-  --accent-soft: rgba(170, 94, 38, 0.08);
-  --accent-subtle: rgba(170, 94, 38, 0.08);
-  --accent-glow: rgba(170, 94, 38, 0.22);
-  --accent-gradient: linear-gradient(135deg, #aa5e26 0%, #c4763e 100%);
+  --accent-soft: color-mix(in srgb, var(--color-accent) 9%, transparent);
+  --accent-subtle: color-mix(in srgb, var(--color-accent) 9%, transparent);
+  --accent-glow: color-mix(in srgb, var(--color-accent) 22%, transparent);
+  --accent-gradient: linear-gradient(135deg, var(--color-accent) 0%, color-mix(in srgb, var(--color-accent) 68%, var(--cherry-accent, #c46274)) 100%);
   --cherry-accent: #c46274;
-  --cherry-soft: rgba(196, 98, 116, 0.08);
+  --cherry-soft: color-mix(in srgb, var(--cherry-accent, #c46274) 9%, transparent);
 
   --border-subtle: rgba(28, 25, 23, 0.07);
   --border-glass: rgba(255, 255, 255, 0.85);
-  --border-focus: rgba(170, 94, 38, 0.4);
+  --border-focus: color-mix(in srgb, var(--color-accent) 42%, transparent);
 
   --code-bg: #f7f5f0;
   --code-header-bg: #ece8e0;
@@ -131,8 +140,12 @@
 
   --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.03);
   --shadow-md: 0 8px 24px -4px rgba(0, 0, 0, 0.06);
-  --shadow-glow: 0 0 24px rgba(170, 94, 38, 0.12);
+  --shadow-glow: 0 0 24px color-mix(in srgb, var(--color-accent) 14%, transparent);
   --avatar-glow: 0 0 0 1px rgba(0,0,0,0.06), 0 0 28px rgba(255, 240, 210, 0.25);
+
+  --scrollbar-thumb: #8f877f;
+  --scrollbar-thumb-hover: #6d665e;
+  --scrollbar-track: transparent;
 
   --threads-opacity: 0.03;
 }
@@ -166,12 +179,14 @@
 /* 🌸 绯樱 (Sakura) - 暖杏落樱 */
 html[data-preset="sakura"], :root {
   --color-accent: #dd996e;
+  --color-accent-rgb: 221, 153, 110;
   --accent: #dd996e;
   --accent-hover: #e8ab82;
   --cherry-accent: #e88b9a;
 }
 html[data-theme="light"][data-preset="sakura"] {
   --color-accent: #aa5e26;
+  --color-accent-rgb: 170, 94, 38;
   --accent: #aa5e26;
   --accent-hover: #914d1c;
 }
@@ -179,12 +194,14 @@ html[data-theme="light"][data-preset="sakura"] {
 /* 🎋 青竹 (Bamboo) - 翠竹若草 */
 html[data-preset="bamboo"] {
   --color-accent: #10b981;
+  --color-accent-rgb: 16, 185, 129;
   --accent: #10b981;
   --accent-hover: #34d399;
   --cherry-accent: #6ee7b7;
 }
 html[data-theme="light"][data-preset="bamboo"] {
   --color-accent: #059669;
+  --color-accent-rgb: 5, 150, 105;
   --accent: #059669;
   --accent-hover: #047857;
 }
@@ -192,12 +209,14 @@ html[data-theme="light"][data-preset="bamboo"] {
 /* 🌊 黛蓝 (Indigo) - 霁蓝水墨 */
 html[data-preset="indigo"] {
   --color-accent: #3b82f6;
+  --color-accent-rgb: 59, 130, 246;
   --accent: #3b82f6;
   --accent-hover: #60a5fa;
   --cherry-accent: #93c5fd;
 }
 html[data-theme="light"][data-preset="indigo"] {
   --color-accent: #1d4ed8;
+  --color-accent-rgb: 29, 78, 216;
   --accent: #1d4ed8;
   --accent-hover: #1e40af;
 }
@@ -205,14 +224,38 @@ html[data-theme="light"][data-preset="indigo"] {
 /* 📜 玄炭 (Charcoal) - 苍黑素纸 */
 html[data-preset="charcoal"] {
   --color-accent: #a1a1aa;
+  --color-accent-rgb: 161, 161, 170;
   --accent: #a1a1aa;
   --accent-hover: #d4d4d8;
   --cherry-accent: #e4e4e7;
 }
 html[data-theme="light"][data-preset="charcoal"] {
   --color-accent: #4b5563;
+  --color-accent-rgb: 75, 85, 99;
   --accent: #4b5563;
   --accent-hover: #374151;
+}
+
+/* 适配高对比度与强制颜色偏好的滚动条对比度 */
+@media (prefers-contrast: more) {
+  :root, :root[data-theme="dark"] {
+    --scrollbar-thumb: #ede8e3;
+    --scrollbar-thumb-hover: #ffffff;
+    --scrollbar-track: #151413;
+  }
+  :root[data-theme="light"] {
+    --scrollbar-thumb: #1c1917;
+    --scrollbar-thumb-hover: #000000;
+    --scrollbar-track: #fefdfa;
+  }
+}
+
+@media (forced-colors: active) {
+  :root {
+    --scrollbar-thumb: CanvasText;
+    --scrollbar-thumb-hover: Highlight;
+    --scrollbar-track: Canvas;
+  }
 }
 
 /* 兼容未支持 CSS linear() 高阶物理缓动函数的浏览器降级 */

@@ -1,0 +1,43 @@
+<%
+  var pagesCfg = theme.pages || {};
+  var mastheadStyle = pagesCfg.masthead_style || 'editorial';
+  if (['editorial', 'centered', 'minimal'].indexOf(mastheadStyle) === -1) mastheadStyle = 'editorial';
+  var showWatermark = pagesCfg.masthead_watermark !== false;
+  var showEyebrow = pagesCfg.show_eyebrow === true;
+
+  var mTitle = typeof title !== 'undefined' ? title : (page.title || '');
+  var mSubtitle = typeof subtitle !== 'undefined' ? subtitle : '';
+  var mEyebrow = typeof eyebrow !== 'undefined' ? eyebrow : '';
+  var mWatermark = typeof watermark !== 'undefined' ? watermark : mTitle;
+  var mMeta = typeof meta !== 'undefined' ? meta : '';
+  var mExtra = typeof extraHtml !== 'undefined' ? extraHtml : '';
+%>
+<header class="seihaku-page-masthead is-style-<%= mastheadStyle %>">
+  <% if (showWatermark && mWatermark && mastheadStyle !== 'minimal') { %>
+    <span class="seihaku-masthead-watermark font-serif" aria-hidden="true"><%= mWatermark %></span>
+  <% } %>
+  <div class="seihaku-masthead-aura" aria-hidden="true"></div>
+
+  <div class="seihaku-masthead-inner">
+    <div class="seihaku-masthead-main">
+      <% if (showEyebrow && mEyebrow) { %>
+        <span class="page-eyebrow"><%= mEyebrow %></span>
+      <% } %>
+      <h1 class="page-title font-serif"><%= mTitle %></h1>
+      <% if (mSubtitle) { %>
+        <p class="page-subtitle"><%= mSubtitle %></p>
+      <% } %>
+    </div>
+
+    <% if (mMeta || mExtra) { %>
+      <div class="seihaku-masthead-aside">
+        <% if (mMeta) { %>
+          <div class="seihaku-masthead-meta"><%- mMeta %></div>
+        <% } %>
+        <% if (mExtra) { %>
+          <%- mExtra %>
+        <% } %>
+      </div>
+    <% } %>
+  </div>
+</header>

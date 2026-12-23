@@ -9,20 +9,26 @@
 (function () {
   'use strict';
 
+  const i18n = window.__SEIHAKU_I18N__ || {};
+  function t(key, fallback) {
+    return i18n[key] || fallback || '';
+  }
+  const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
   // 1. 全局配置与状态
   const rawConfig = window.__YOHAKU_CONFIG__ || {};
   const config = {
     source: rawConfig.source || 'local',
     initialNid: rawConfig.initialNid || null,
-    defaultTopic: rawConfig.defaultTopic || '手记',
+    defaultTopic: rawConfig.defaultTopic || t('notesUntitled', 'Note'),
     aiSummary: rawConfig.aiSummary || {
       enable: true,
       provider: 'gemini',
       apiKey: '',
       apiUrl: '',
       model: 'gemini-1.5-flash',
-      modelLabel: 'Gemini 1.5',
-      prompt: '请用简练精辟的2-3句话总结以下手记的核心洞察：'
+      modelLabel: 'AI',
+      prompt: 'Summarize the key takeaways of this note in 2-3 concise sentences:'
     }
   };
 
@@ -59,11 +65,19 @@
     return url;
   }
 
-  // 2. 节气格式化与日期推算
-  function formatChineseDate(dateStr) {
-    if (!dateStr) return '近期流转 · 留白';
+  // 2. 本地化日期格式化（中文附带节气，其他语言使用 Intl.DateTimeFormat）
+  function formatNoteDate(dateStr) {
+    if (!dateStr) return t('notesDateEmpty', '');
     const d = new Date(dateStr);
-    if (isNaN(d.getTime())) return '近期流转 · 留白';
+    if (isNaN(d.getTime())) return t('notesDateEmpty', '');
+    const lang = (document.documentElement.lang || 'en').toLowerCase();
+    if (!lang.startsWith('zh')) {
+      try {
+        return new Intl.DateTimeFormat(lang, { year: 'numeric', month: 'long', day: 'numeric', weekday: 'short' }).format(d);
+      } catch (e) {
+        return d.toLocaleDateString();
+      }
+    }
     const year = d.getFullYear();
     const month = d.getMonth() + 1;
     const day = d.getDate();
@@ -90,11 +104,13 @@
         term = t.name;
       }
     }
-    return `${year}年${month}月${day}日${weekday} · ${term}`;
+    const datePart = `${year}年${month}月${day}日${weekday}`;
+    return term ? `${datePart} · ${term}` : datePart;
   }
 
   // 3. 初始化加载
   function init() {
+    if (!document.getElementById('yohaku-reader-main')) return;
     // A. 优先加载页面内置缓存数据
     const embeddedScript = document.getElementById('yohaku-notes-data');
     if (embeddedScript && embeddedScript.textContent.trim()) {
@@ -156,31 +172,29 @@
     }
 
     if (totalCountEl) {
-      totalCountEl.textContent = `共 ${filtered.length} 篇手记`;
+      totalCountEl.textContent = t('notesCount', '%s notes').replace('%s', filtered.length);
     }
 
     if (filtered.length === 0) {
       listEl.innerHTML = `
         <li style="padding: 24px 12px; text-align: center; color: var(--text-tertiary); font-size: 0.82rem;">
-          未检索到匹配手记
+          ${escapeHtml(t('notesNoMatch', 'No matching notes'))}
         </li>
       `;
       return;
     }
 
-    listEl.innerHTML = filtered.map((note, idx) => {
+    listEl.innerHTML = filtered.map((note) => {
       const isActive = currentNote && currentNote.nid === note.nid;
       const cleanTitle = escapeHtml((note.title || '').replace(/^「|」$/g, ''));
-      const padIndex = (idx + 1) < 10 ? '0' + (idx + 1) : (idx + 1);
-      const topicName = escapeHtml(note.topic ? note.topic.name : '手记');
+      const topicName = escapeHtml(note.topic ? note.topic.name : t('notesUntitled', 'Note'));
 
       return `
         <li class="yohaku-nav-item ${isActive ? 'active' : ''}" data-nid="${note.nid}" title="${cleanTitle}">
           <div class="nav-item-indicator" aria-hidden="true"></div>
           <div class="nav-item-body">
             <div class="nav-item-meta">
-              <span class="nav-item-idx font-mono">#${padIndex}</span>
-              <span class="nav-item-topic font-mono">${topicName}</span>
+              <span class="nav-item-topic">${topicName}</span>
             </div>
             <span class="nav-item-title font-serif">${cleanTitle}</span>
           </div>
@@ -206,19 +220,19 @@
 
     const topicStats = {};
     allNotes.forEach(n => {
-      const tName = n.topic ? n.topic.name : '其他';
+      const tName = n.topic ? n.topic.name : t('notesUntitled', 'Note');
       topicStats[tName] = (topicStats[tName] || 0) + 1;
     });
 
     const activeTopicName = (currentTopic && currentTopic !== 'all')
       ? currentTopic
-      : (currentNote && currentNote.topic ? currentNote.topic.name : '全部专栏');
+      : (currentNote && currentNote.topic ? currentNote.topic.name : t('notesAllTopics', 'All Topics'));
 
-    labelEl.textContent = activeTopicName === 'all' ? '全部专栏' : activeTopicName;
+    labelEl.textContent = activeTopicName === 'all' ? t('notesAllTopics', 'All Topics') : activeTopicName;
 
     let optionsHtml = `
       <button type="button" class="yohaku-topic-option ${currentTopic === 'all' ? 'active' : ''}" data-topic="all">
-        <span>全部手记</span>
+        <span>${escapeHtml(t('notesAll', 'All Notes'))}</span>
         <span class="font-mono">${allNotes.length}</span>
       </button>
     `;
@@ -226,9 +240,10 @@
     const topicList = allTopics.length > 0 ? allTopics.map(t => t.name) : Object.keys(topicStats);
     topicList.forEach(tName => {
       const cnt = topicStats[tName] || 0;
+      const safeTopic = escapeHtml(tName);
       optionsHtml += `
-        <button type="button" class="yohaku-topic-option ${currentTopic === tName ? 'active' : ''}" data-topic="${tName}">
-          <span>${tName}</span>
+        <button type="button" class="yohaku-topic-option ${currentTopic === tName ? 'active' : ''}" data-topic="${safeTopic}">
+          <span>${safeTopic}</span>
           <span class="font-mono">${cnt}</span>
         </button>
       `;
@@ -274,8 +289,14 @@
     renderMainReader(note);
 
     if (window.innerWidth < 860) {
+      const notesNav = document.querySelector('.yohaku-notes-nav');
+      if (notesNav) {
+        notesNav.classList.add('is-mobile-collapsed');
+        const mobileNavToggle = document.getElementById('notes-mobile-nav-toggle');
+        if (mobileNavToggle) mobileNavToggle.setAttribute('aria-expanded', 'false');
+      }
       const readerCard = document.getElementById('yohaku-reader-card');
-      if (readerCard) readerCard.scrollIntoView({ behavior: 'smooth' });
+      if (readerCard) readerCard.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' });
     }
   }
 
@@ -288,7 +309,7 @@
     const coverImg = document.getElementById('yohaku-cover-img');
     const topicPill = document.getElementById('yohaku-topic-pill');
 
-    const defaultCover = resolveAssetUrl('/images/covers/drifting-through-the-world.png');
+    const defaultCover = resolveAssetUrl('/images/covers/default-cover.svg');
     const coverUrl = (note.meta && note.meta.cover)
       ? resolveAssetUrl(note.meta.cover)
       : defaultCover;
@@ -300,7 +321,7 @@
       };
     }
     if (topicPill) {
-      topicPill.textContent = note.topic ? note.topic.name : '深夜尘世';
+      topicPill.textContent = note.topic ? note.topic.name : t('notesUntitled', 'Note');
     }
 
     // B. 标题与元数据
@@ -309,7 +330,7 @@
 
     const dateTermEl = document.getElementById('yohaku-date-term');
     if (dateTermEl) {
-      dateTermEl.textContent = formatChineseDate(note.created_at || note.created, note.nid);
+      dateTermEl.textContent = formatNoteDate(note.created_at || note.created);
     }
 
     const statsEl = document.getElementById('yohaku-stats');
@@ -317,9 +338,9 @@
       if (note.read_count || note.like_count) {
         const readCount = note.read_count ? note.read_count.toLocaleString() : '0';
         const likeCount = note.like_count || 0;
-        statsEl.textContent = `${readCount} 阅读 · ${likeCount} 喜欢`;
+        statsEl.textContent = t('notesReadLike', '%s reads · %s likes').replace('%s', readCount).replace('%s', likeCount);
       } else {
-        statsEl.textContent = '流年印记 · 留白沉思';
+        statsEl.textContent = t('notesStatsEmpty', '');
       }
     }
 
@@ -346,15 +367,18 @@
     // F. 点赞状态还原
     const likeBtn = document.getElementById('yohaku-like-btn');
     const tocLikeBtn = document.getElementById('notes-toc-like-btn');
-    const liked = localStorage.getItem(`yohaku_liked_${note.nid}`);
+    let liked = false;
+    try { liked = localStorage.getItem(`yohaku_liked_${note.nid}`); } catch (e) {}
     
     if (likeBtn) {
       if (liked) {
         likeBtn.classList.add('liked');
-        likeBtn.querySelector('span').textContent = '已点亮微光';
+        const label = likeBtn.querySelector('span');
+        if (label) label.textContent = t('liked', 'Liked');
       } else {
         likeBtn.classList.remove('liked');
-        likeBtn.querySelector('span').textContent = '点亮微光';
+        const label = likeBtn.querySelector('span');
+        if (label) label.textContent = t('likePrompt', 'Like');
       }
     }
     if (tocLikeBtn) {
@@ -401,7 +425,7 @@
       .replace(/\s+/g, ' ')
       .trim();
     const fallbackText = raw.slice(0, 160) + (raw.length > 160 ? '...' : '');
-    summaryTextEl.textContent = fallbackText || '于方寸留白处，栖息万物微光。';
+    summaryTextEl.textContent = fallbackText || '';
   }
 
   // 调用外部 AI API 实时生成摘要
@@ -417,12 +441,12 @@
     const apiUrl = aiCfg.apiUrl || '';
     const provider = aiCfg.provider || 'gemini';
     const model = aiCfg.model || 'gemini-1.5-flash';
-    const promptPrefix = aiCfg.prompt || '请用通顺优雅的2-3句话总结以下长篇文稿的核心洞察：';
+    const promptPrefix = aiCfg.prompt || 'Summarize the key takeaways of this note in 2-3 concise sentences:';
 
     // 如果未配置外部安全代理 API，提供轻量非阻塞提示
     if (!apiUrl) {
       if (window.showSeihakuToast) {
-        window.showSeihakuToast('当前使用本地静态智析摘要（可在 _config.yml 配置代理端点 api_url）');
+        window.showSeihakuToast(t('aiStaticHint', 'Using local static summary.'));
       }
       return;
     }
@@ -469,15 +493,15 @@
       if (summaryResult) {
         typewriterRender(summaryTextEl, summaryResult.trim());
         currentNote.summary = summaryResult.trim();
-        if (window.showSeihakuToast) window.showSeihakuToast('AI 智析摘要已刷新 ✨');
+        if (window.showSeihakuToast) window.showSeihakuToast(t('aiRefreshSuccess', 'AI summary refreshed'));
       } else {
-        throw new Error('未获取到外部 AI 返回的有效摘要内容');
+        throw new Error(t('aiEmpty', 'No content returned'));
       }
 
     } catch (err) {
       console.error('[AI Summary API Error]', err);
       if (window.showSeihakuToast) {
-        window.showSeihakuToast('调用外部 AI 代理端点失败，请检查网络连接');
+        window.showSeihakuToast(t('aiRefreshFail', 'Failed to reach the external AI endpoint.'));
       }
     } finally {
       if (loadingOverlay) loadingOverlay.style.display = 'none';
@@ -487,6 +511,10 @@
 
   // 打字机流式渲染
   function typewriterRender(elem, text) {
+    if (prefersReducedMotion) {
+      elem.textContent = text;
+      return;
+    }
     elem.textContent = '';
     let i = 0;
     const timer = setInterval(() => {
@@ -534,7 +562,7 @@
     }
 
     if (!parsedHeadings.length) {
-      tocContainer.innerHTML = '<div style="font-size: 0.8rem; color: var(--text-tertiary); padding-left: 4px;">漫笔随思，无分级章节</div>';
+      tocContainer.innerHTML = `<div style="font-size: 0.8rem; color: var(--text-tertiary); padding-left: 4px;">${escapeHtml(t('notesNoSections', 'No sections'))}</div>`;
       headingsList = [];
       if (indicatorThumb) indicatorThumb.classList.remove('visible');
       updateTocReadingProgress(0);
@@ -545,9 +573,10 @@
     let tocHtml = '<ol class="seihaku-toc">';
     parsedHeadings.forEach(h => {
       const levelClass = h.level === 3 ? 'seihaku-toc-level-3' : 'seihaku-toc-level-2';
+      const safeTitle = escapeHtml(h.title);
       tocHtml += `
         <li class="seihaku-toc-item ${levelClass}">
-          <a class="seihaku-toc-link" href="#${h.id}" title="${h.title}">${h.title}</a>
+          <a class="seihaku-toc-link" href="#${h.id}" title="${safeTitle}">${safeTitle}</a>
         </li>
       `;
     });
@@ -568,7 +597,7 @@
         link.addEventListener('click', (e) => {
           e.preventDefault();
           const top = elem.getBoundingClientRect().top + window.scrollY - 92;
-          window.scrollTo({ top: top, behavior: 'smooth' });
+          window.scrollTo({ top: top, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
           try {
             history.pushState(null, '', href);
           } catch (err) {}
@@ -682,9 +711,24 @@
         topicTrigger.classList.toggle('open', isOpen);
       });
 
-      document.addEventListener('click', () => {
-        topicDropdown.classList.remove('show');
-        topicTrigger.classList.remove('open');
+      if (!window.__seihakuNotesDocBound) {
+        window.__seihakuNotesDocBound = true;
+        document.addEventListener('click', () => {
+          const dd = document.getElementById('yohaku-topic-dropdown');
+          const tr = document.getElementById('notes-topic-filter-btn');
+          if (dd) dd.classList.remove('show');
+          if (tr) tr.classList.remove('open');
+        });
+      }
+    }
+
+    // 移动端手记名录展开/收起切换
+    const mobileNavToggle = document.getElementById('notes-mobile-nav-toggle');
+    const notesNav = document.querySelector('.yohaku-notes-nav');
+    if (mobileNavToggle && notesNav) {
+      mobileNavToggle.addEventListener('click', () => {
+        const isCollapsed = notesNav.classList.toggle('is-mobile-collapsed');
+        mobileNavToggle.setAttribute('aria-expanded', isCollapsed ? 'false' : 'true');
       });
     }
 
@@ -711,15 +755,16 @@
     const copySummaryBtn = document.getElementById('ai-summary-copy-btn');
     if (copySummaryBtn) {
       copySummaryBtn.addEventListener('click', () => {
-        const text = document.getElementById('yohaku-summary-text')?.textContent || '';
-        if (navigator.clipboard) {
-          navigator.clipboard.writeText(text).then(() => {
-            const span = copySummaryBtn.querySelector('span');
-            const orig = span.textContent;
-            span.textContent = '已复制 ✓';
-            setTimeout(() => { span.textContent = orig; }, 1800);
-          });
-        }
+        const textEl = document.getElementById('yohaku-summary-text');
+        const text = textEl ? textEl.textContent : '';
+        writeClipboard(text).then((ok) => {
+          if (!ok) return;
+          const span = copySummaryBtn.querySelector('span');
+          if (!span) return;
+          const orig = span.textContent;
+          span.textContent = t('copyOk', 'Copied ✓');
+          setTimeout(() => { span.textContent = orig; }, 1800);
+        });
       });
     }
 
@@ -745,13 +790,11 @@
     const shareBtn = document.getElementById('notes-toc-share-btn');
     if (shareBtn) {
       shareBtn.addEventListener('click', () => {
-        if (navigator.clipboard) {
-          navigator.clipboard.writeText(window.location.href).then(() => {
-            if (window.showSeihakuToast) {
-              window.showSeihakuToast('已复制当前手记链接到剪贴板 🍃');
-            }
-          });
-        }
+        writeClipboard(window.location.href).then((ok) => {
+          if (window.showSeihakuToast) {
+            window.showSeihakuToast(ok ? t('notesShareCopied', 'Note link copied') : t('copyFail', 'Copy failed'));
+          }
+        });
       });
     }
 
@@ -759,22 +802,50 @@
     const topBtn = document.getElementById('notes-toc-top-btn');
     if (topBtn) {
       topBtn.addEventListener('click', () => {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
       });
     }
 
-    // 滚动优化监听 (requestAnimationFrame)
-    let ticking = false;
-    window.addEventListener('scroll', () => {
-      if (!ticking) {
-        window.requestAnimationFrame(() => {
-          updateTocReadingProgress();
-          updateTocSpy();
-          ticking = false;
-        });
-        ticking = true;
-      }
-    }, { passive: true });
+    // 滚动优化监听 (requestAnimationFrame) — 全局仅绑定一次，避免 PJAX 重访累积
+    if (!window.__seihakuNotesScrollBound) {
+      window.__seihakuNotesScrollBound = true;
+      let ticking = false;
+      window.addEventListener('scroll', () => {
+        if (!document.getElementById('yohaku-reader-main')) return;
+        if (!ticking) {
+          window.requestAnimationFrame(() => {
+            updateTocReadingProgress();
+            updateTocSpy();
+            ticking = false;
+          });
+          ticking = true;
+        }
+      }, { passive: true });
+    }
+  }
+
+  function writeClipboard(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(() => true).catch(() => copyFallback(text));
+    }
+    return Promise.resolve(copyFallback(text));
+  }
+
+  function copyFallback(text) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) {
+      return false;
+    }
   }
 
   function toggleFontMode() {
@@ -786,11 +857,11 @@
     if (isSerifMode) {
       cardEl.classList.remove('font-sans-mode');
       cardEl.classList.add('font-serif-mode');
-      labelEl.textContent = '宋体';
+      labelEl.textContent = t('notesSerif', 'Serif');
     } else {
       cardEl.classList.remove('font-serif-mode');
       cardEl.classList.add('font-sans-mode');
-      labelEl.textContent = '黑体';
+      labelEl.textContent = t('notesSans', 'Sans');
     }
   }
 
@@ -799,21 +870,24 @@
     const key = `yohaku_liked_${currentNote.nid}`;
     const likeBtn = document.getElementById('yohaku-like-btn');
     const tocLikeBtn = document.getElementById('notes-toc-like-btn');
-    const isLiked = localStorage.getItem(key);
+    let isLiked = false;
+    try { isLiked = localStorage.getItem(key); } catch (e) {}
 
     if (isLiked) {
-      localStorage.removeItem(key);
+      try { localStorage.removeItem(key); } catch (e) {}
       if (likeBtn) {
         likeBtn.classList.remove('liked');
-        likeBtn.querySelector('span').textContent = '点亮微光';
+        const label = likeBtn.querySelector('span');
+        if (label) label.textContent = t('likePrompt', 'Like');
       }
       if (tocLikeBtn) tocLikeBtn.classList.remove('liked');
       currentNote.like_count = Math.max(0, (currentNote.like_count || 1) - 1);
     } else {
-      localStorage.setItem(key, 'true');
+      try { localStorage.setItem(key, 'true'); } catch (e) {}
       if (likeBtn) {
         likeBtn.classList.add('liked');
-        likeBtn.querySelector('span').textContent = '已点亮微光';
+        const label = likeBtn.querySelector('span');
+        if (label) label.textContent = t('liked', 'Liked');
       }
       if (tocLikeBtn) tocLikeBtn.classList.add('liked');
       currentNote.like_count = (currentNote.like_count || 0) + 1;
@@ -822,7 +896,7 @@
     const statsEl = document.getElementById('yohaku-stats');
     if (statsEl) {
       const readCount = currentNote.read_count ? currentNote.read_count.toLocaleString() : '1';
-      statsEl.textContent = `${readCount} 阅读 · ${currentNote.like_count} 喜欢`;
+      statsEl.textContent = t('notesReadLike', '%s reads · %s likes').replace('%s', readCount).replace('%s', currentNote.like_count);
     }
   }
 

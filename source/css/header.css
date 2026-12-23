@@ -13,7 +13,30 @@
   z-index: 1000;
   pointer-events: none; /* 让两侧留白区域穿透点击 */
   padding: 0 16px;
-  transition: transform var(--duration-fast) var(--ease-apple);
+  transition: transform var(--duration-fast) var(--ease-apple), opacity 0.35s var(--ease-apple), visibility 0.35s ease;
+}
+
+/* 首页全屏首屏顶部通透模式 (Hero Seamless Chrome at y = 0) */
+.seihaku-capsule-header-wrapper.is-over-hero .seihaku-capsule-nav-dock {
+  background: color-mix(in srgb, var(--bg-base) 42%, transparent);
+  border-color: color-mix(in srgb, var(--border-subtle) 55%, transparent);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+}
+
+[data-theme="light"] .seihaku-capsule-header-wrapper.is-over-hero .seihaku-capsule-nav-dock {
+  background: rgba(254, 253, 250, 0.45);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+}
+
+/* 影院级沉浸模式：p = 0 时隐藏顶栏，滚动后优雅浮现 */
+.seihaku-capsule-header-wrapper.is-cinema-hidden {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-16px);
+}
+
+.seihaku-capsule-header-wrapper.is-cinema-hidden .seihaku-capsule-nav-dock {
+  pointer-events: none;
 }
 
 .seihaku-capsule-nav-dock {
@@ -161,7 +184,8 @@
   transform: scale(0.95);
 }
 
-.capsule-dock-item.active {
+.capsule-dock-item.active,
+.capsule-dock-item[aria-current="page"] {
   color: var(--text-primary);
   font-weight: 600;
 }
@@ -181,12 +205,18 @@
 .capsule-dock-item .seihaku-wave-underline path {
   stroke-dasharray: 45;
   stroke-dashoffset: 0;
-  animation: navWaveDraw 0.45s cubic-bezier(0.16, 1, 0.3, 1);
   transition: stroke 0.2s ease;
 }
 
-.capsule-dock-item.active .seihaku-wave-underline {
-  animation: navWaveBreathe 3.2s ease-in-out infinite;
+@media (prefers-reduced-motion: no-preference) {
+  .capsule-dock-item .seihaku-wave-underline path {
+    animation: navWaveDraw 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .capsule-dock-item.active .seihaku-wave-underline,
+  .capsule-dock-item[aria-current="page"] .seihaku-wave-underline {
+    animation: navWaveBreathe 3.2s ease-in-out infinite;
+  }
 }
 
 @keyframes navWaveDraw {
@@ -353,11 +383,6 @@
   transition: all 0.22s var(--ease-spring);
 }
 
-.dropdown-grid-card:hover {
-  background: var(--accent-subtle);
-  transform: translateX(3px);
-}
-
 .dropdown-grid-card:active {
   transform: scale(0.97);
 }
@@ -374,12 +399,6 @@
   font-size: 0.8rem;
   flex-shrink: 0;
   transition: transform 0.24s var(--ease-spring), background 0.2s ease, color 0.2s ease;
-}
-
-.dropdown-grid-card:hover .grid-card-icon {
-  transform: scale(1.14) rotate(4deg);
-  background: var(--color-accent);
-  color: #fff;
 }
 
 .grid-card-body {
@@ -421,12 +440,14 @@
   color: #fff;
 }
 
-.dropdown-grid-card.active {
+.dropdown-grid-card.active,
+.dropdown-grid-card[aria-current="page"] {
   background: var(--accent-soft);
   border-color: var(--border-focus);
 }
 
-.dropdown-grid-card.active .grid-card-title {
+.dropdown-grid-card.active .grid-card-title,
+.dropdown-grid-card[aria-current="page"] .grid-card-title {
   color: var(--color-accent);
   font-weight: 600;
 }
@@ -564,12 +585,20 @@
   border-radius: var(--radius-2xl);
   box-shadow: 0 24px 64px rgba(0, 0, 0, 0.32);
   overflow: hidden;
+  overscroll-behavior: contain;
   transform: translateY(-10px) scale(0.98);
   transition: transform 0.26s var(--ease-spring);
 }
 
 .seihaku-search-backdrop.is-open .seihaku-search-dialog {
   transform: translateY(0) scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seihaku-search-dialog {
+    transform: none;
+    transition: none;
+  }
 }
 
 .seihaku-search-header {
@@ -608,11 +637,22 @@
   color: var(--text-tertiary);
   cursor: pointer;
   user-select: none;
+  font-family: inherit;
+  line-height: 1.4;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.seihaku-search-kbd:hover {
+  color: var(--text-primary);
+  border-color: var(--border-focus);
 }
 
 .seihaku-search-results {
   max-height: 58vh;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
   padding: 12px;
 }
 

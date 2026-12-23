@@ -8,12 +8,16 @@
   <a href="#content" class="seihaku-skip-link font-mono"><%= __('nav.skip_to_content') || '跳至主要内容' %></a>
 <%
   var feat = theme.features || {};
-  var preloaderEnabled = !feat.preloader || feat.preloader.enable !== false;
+  var preloaderEnabled = !!(feat.preloader === true || (feat.preloader && feat.preloader.enable === true));
   var threadsEnabled = feat.silk_threads && feat.silk_threads.enable !== false;
   var grainEnabled = feat.grain_texture && feat.grain_texture.enable !== false;
   var readingProgressEnabled = feat.reading_progress && (feat.reading_progress === true || feat.reading_progress.enable !== false);
   var petalEnabled = feat.petal_breeze && feat.petal_breeze.enable !== false;
   var searchEnabled = !feat.search || feat.search.enable !== false;
+
+  function safeJson(value) {
+    return JSON.stringify(value).replace(/</g, '\\u003c');
+  }
 
   function resolveNavTitle(name) {
     var keyMap = {
@@ -44,8 +48,10 @@
         <div class="zen-ring-inner"></div>
         <span class="preloader-leaf-icon zen-petal-center">🍃</span>
       </div>
-      <div class="preloader-brand-title font-serif"><%= config.title || "栖白" %></div>
-      <div class="preloader-slogan-text preloader-quote-text font-serif"><%= (theme.slogan && theme.slogan.primary) ? theme.slogan.primary : "于方寸留白处，栖息万物微光" %></div>
+      <div class="preloader-brand-title font-serif"><%= config.title || (theme.author && theme.author.name) || "Blog" %></div>
+      <% if (theme.slogan && theme.slogan.primary) { %>
+      <div class="preloader-slogan-text preloader-quote-text font-serif"><%= theme.slogan.primary %></div>
+      <% } %>
       <div class="preloader-progress-track">
         <div class="preloader-progress-bar" id="seihaku-preloader-bar"></div>
       </div>
@@ -92,7 +98,7 @@
           var mTitle = resolveNavTitle(item.name);
           var targetUrl = item.url || (item.children && item.children.length ? item.children[0].url : '/');
         %>
-        <a href="<%- url_for(targetUrl) %>" class="mobile-dock-item <%= item.isActive ? 'active' : '' %>" aria-label="<%= mTitle %>">
+        <a href="<%- url_for(targetUrl) %>" class="mobile-dock-item <%= item.isActive ? 'active' : '' %>" aria-label="<%= mTitle %>"<%- item.isActive ? ' aria-current="page"' : '' %>>
           <i class="<%= item.icon || 'fas fa-compass' %>"></i>
           <span><%= mTitle %></span>
         </a>
@@ -114,7 +120,7 @@
 
   <!-- 主题全局特性参数与国际化注入 -->
   <script>
-    window.__SEIHAKU_FEATURES__ = <%- JSON.stringify({
+    window.__SEIHAKU_FEATURES__ = <%- safeJson({
       root: config.root || '/',
       searchUrl: url_for('/search.json'),
       hitokoto: {
@@ -123,8 +129,21 @@
         interval: (theme.hitokoto && theme.hitokoto.interval) ? theme.hitokoto.interval : 8500
       },
       petal_breeze: {
-        petal_count: (feat.petal_breeze && feat.petal_breeze.petal_count) ? feat.petal_breeze.petal_count : 14,
+        petal_count: (feat.petal_breeze && feat.petal_breeze.petal_count) ? feat.petal_breeze.petal_count : 10,
         mouse_repel: !feat.petal_breeze || feat.petal_breeze.mouse_repel !== false
+      },
+      scroll_reveal: !feat.scroll_reveal || feat.scroll_reveal.enable !== false,
+      header: {
+        hero_transparent: !theme.header || theme.header.hero_transparent !== false,
+        cinema_hide_on_hero: !!(theme.header && theme.header.cinema_hide_on_hero === true)
+      },
+      hero: {
+        parallax: !theme.hero || theme.hero.parallax !== false,
+        parallax_intensity: (theme.hero && typeof theme.hero.parallax_intensity === 'number') ? theme.hero.parallax_intensity : 1.0,
+        fullscreen: !theme.hero || theme.hero.fullscreen !== false
+      },
+      post: {
+        cover_parallax: !theme.post || theme.post.cover_parallax !== false
       },
       code_block: {
         mac_dots: !feat.code_block || feat.code_block.mac_dots !== false,
@@ -133,22 +152,68 @@
         height_limit: (feat.code_block && typeof feat.code_block.height_limit === 'number') ? feat.code_block.height_limit : 380
       }
     }) %>;
-    window.__SEIHAKU_I18N__ = <%- JSON.stringify({
+    window.__SEIHAKU_I18N__ = <%- safeJson({
+      author: (theme.author && theme.author.name) || config.author || config.title || '',
+      themeToLight: __('header.theme_to_light'),
+      themeToDark: __('header.theme_to_dark'),
       copied: __('post.share_copied'),
-      emailCopied: __('post.ai_copied'),
-      liked: __('post.liked'),
-      likePrompt: __('post.like'),
+      emailCopied: __('js.email_copied') || __('post.ai_copied'),
+      liked: __('js.like_done') || __('post.liked'),
+      likePrompt: __('js.like_prompt') || __('post.like'),
+      likeAlready: __('js.like_already'),
+      copyOk: __('js.copy_ok'),
+      copyFail: __('js.copy_fail'),
+      shareCopied: __('js.share_copied') || __('post.share_copied'),
+      shareDesc: config.description || (theme.slogan && theme.slogan.sub) || (theme.slogan && theme.slogan.primary) || '',
+      siteInfoCopied: __('js.site_info_copied'),
+      postUnlockSuccess: __('js.post_unlock_success'),
+      postUnlockFail: __('js.post_unlock_fail'),
+      wrongPassword: __('js.wrong_password'),
+      copyAttributionNotice: __('js.copy_attribution_notice'),
+      copyAttributionTpl: __('js.copy_attribution_template', '%s', '%s', '%s'),
+      copyAttributionEnabled: !!(theme.post && theme.post.copyright && theme.post.copyright.copy_attribution === true),
+      imageUnavailable: __('js.image_unavailable'),
+      aiStaticHint: __('js.ai_static_hint'),
+      aiRefreshSuccess: __('js.ai_refresh_success'),
+      aiRefreshFail: __('js.ai_refresh_fail'),
+      aiEmpty: __('js.ai_empty'),
+      lightboxClose: __('js.lightbox_close'),
+      lightboxPrev: __('js.lightbox_prev'),
+      lightboxNext: __('js.lightbox_next'),
+      codeZoomHint: __('js.code_zoom_hint'),
+      codeCloseHint: __('js.code_close_hint'),
+      codeExpandLines: __('js.code_expand_lines', '%s'),
       searchEmpty: __('search.empty_hint'),
       searchNoResult: __('search.no_results', '%s'),
+      searchCategoryFallback: __('js.search_category_fallback'),
       minutesRead: __('stream.minutes_read'),
       codeCopy: __('code.copy'),
       codeCopied: __('code.copied'),
       codeExpand: __('code.expand'),
-      codeCollapse: __('code.collapse') || '收起代码',
-      codeWrap: __('code.wrap') || '自动换行',
-      codeUnwrap: __('code.unwrap') || '取消换行',
+      codeCollapse: __('code.collapse'),
+      codeWrap: __('code.wrap'),
+      codeUnwrap: __('code.unwrap'),
       codeZoom: __('code.zoom'),
-      liveDemo: __('portfolio.live_demo')
+      liveDemo: __('portfolio.live_demo'),
+      githubRepo: __('portfolio.github_repo'),
+      notesCount: __('pages.notes_count', '%s'),
+      notesNoMatch: __('js.notes_no_match') || __('pages.notes_no_match'),
+      notesAll: __('pages.notes_all'),
+      notesAllTopics: __('pages.notes_all_topics'),
+      notesUntitled: __('pages.notes_untitled'),
+      notesNoSections: __('pages.notes_no_sections'),
+      notesSerif: __('js.notes_serif') || __('pages.notes_serif'),
+      notesSans: __('js.notes_sans') || __('pages.notes_sans'),
+      notesShareCopied: __('pages.notes_share_copied'),
+      notesDateEmpty: __('pages.notes_date_empty'),
+      notesReadLike: __('js.notes_read_like', '%s', '%s'),
+      notesStatsEmpty: __('js.notes_stats_empty'),
+      portfolioNoUser: __('js.portfolio_no_user'),
+      portfolioNoUserDesc: __('js.portfolio_no_user_desc'),
+      portfolioNoRepos: __('js.portfolio_no_repos'),
+      portfolioFetchError: __('js.portfolio_fetch_error'),
+      portfolioVisitGithub: __('js.portfolio_visit_github', '%s'),
+      portfolioNoDesc: __('js.portfolio_no_desc')
     }) %>;
   </script>
 
@@ -171,6 +236,9 @@
   <%- js('js/link-card.js') %>
   <%- js('js/lightbox.js') %>
   <%- js('js/docs.js') %>
+  <%- js('js/vendor/marked.min.js') %>
+  <%- js('js/notes.js') %>
+  <%- js('js/portfolio.js') %>
   <%- js('js/main.js') %>
 
   <!-- 全站即时搜索离线数据包 (file:// 协议优雅加载，HTTP 环境按需 Fetch 零初始阻塞) -->
@@ -264,7 +332,9 @@
               '#content',
               '#reading-progress',
               '#comments',
-              '.seihaku-mobile-dock'
+              '.seihaku-mobile-dock',
+              '#mobile-more-sheet',
+              '#mobile-more-sheet-backdrop'
             ],
             cacheBust: false
           });
@@ -275,6 +345,11 @@
               bar.style.transition = 'width 0.2s ease';
               bar.style.width = '35%';
             }
+            // 离开当前页面前收起所有浮层，避免新页面被残留的滚动锁或遮罩阻断
+            if (window.closeSeihakuMobileSheet) window.closeSeihakuMobileSheet(false);
+            if (window.closeSeihakuSearch) window.closeSeihakuSearch();
+            document.body.classList.remove('mobile-sheet-open', 'search-modal-open');
+            document.body.style.overflow = '';
           });
 
           document.addEventListener('pjax:complete', function() {
@@ -284,9 +359,17 @@
               setTimeout(() => { bar.style.width = '0%'; }, 250);
             }
 
+            // 先复位滚动位置，再初始化依赖视口的交互模块
+            window.scrollTo(0, 0);
+
             if (window.updateSeihakuThemeIcons) {
               window.updateSeihakuThemeIcons(document.documentElement.getAttribute('data-theme') || 'light');
             }
+            if (window.initSeihakuMobileSheet) window.initSeihakuMobileSheet();
+            if (window.initSeihakuHero) window.initSeihakuHero();
+            if (window.initSeihakuHeaderState) window.initSeihakuHeaderState();
+            if (window.initSeihakuScrollReveal) window.initSeihakuScrollReveal();
+            if (window.initSeihakuPostParallax) window.initSeihakuPostParallax();
             if (window.syncSeihakuLikeState) window.syncSeihakuLikeState();
             if (window.initSeihakuHitokoto && document.getElementById('seihaku-hitokoto-text')) window.initSeihakuHitokoto();
             if (window.initSeihakuComments) window.initSeihakuComments();
@@ -307,7 +390,7 @@
             if (document.querySelector('.mermaid, pre code.language-mermaid')) {
               if (window.renderSeihakuMermaid) window.renderSeihakuMermaid();
             }
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            if (window.secureSeihakuLinks) window.secureSeihakuLinks(document);
           });
         } catch (e) {
           console.warn('[Seihaku PJAX]', e);

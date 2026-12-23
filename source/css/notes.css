@@ -89,6 +89,10 @@
   transition: transform var(--duration-fast);
 }
 
+.notes-mobile-nav-toggle {
+  display: none;
+}
+
 .notes-topic-filter-btn.open .topic-chevron-icon {
   transform: rotate(180deg);
 }
@@ -196,13 +200,16 @@
   min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
+  overscroll-behavior: contain;
   padding: 8px 10px;
   scrollbar-width: none;
   -ms-overflow-style: none;
 }
 
-.yohaku-nav-scroll::-webkit-scrollbar {
-  display: none;
+@supports not (scrollbar-width: none) {
+  .yohaku-nav-scroll::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 .yohaku-nav-list {
@@ -228,6 +235,26 @@
   overflow: hidden;
 }
 
+.yohaku-nav-item:has(.yohaku-nav-btn) {
+  padding: 0;
+}
+
+.yohaku-nav-btn {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  padding: 9px 12px;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  border-radius: inherit;
+}
+
 .nav-item-indicator {
   position: absolute;
   left: 0;
@@ -246,12 +273,14 @@
   transform: translateX(2px);
 }
 
-.yohaku-nav-item.active {
+.yohaku-nav-item.active,
+.yohaku-nav-item:has([aria-current="true"]) {
   background: var(--accent-subtle);
   border-color: rgba(var(--color-accent-rgb), 0.2);
 }
 
-.yohaku-nav-item.active .nav-item-indicator {
+.yohaku-nav-item.active .nav-item-indicator,
+.yohaku-nav-item:has([aria-current="true"]) .nav-item-indicator {
   opacity: 1;
   transform: scaleY(1);
 }
@@ -370,6 +399,12 @@
   letter-spacing: 0.04em;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
   z-index: 2;
+}
+
+.yohaku-topic-inline {
+  color: var(--color-accent);
+  font-weight: 600;
+  font-size: 0.84rem;
 }
 
 /* 标题与元数据 */
@@ -560,6 +595,13 @@
   animation: spin 0.8s infinite linear;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .ai-action-btn.refreshing .ai-refresh-icon,
+  .ai-loading-spinner {
+    animation-duration: 2.5s;
+  }
+}
+
 .ai-loading-text {
   font-size: 0.78rem;
   color: var(--color-accent);
@@ -710,6 +752,32 @@
     height: auto;
     max-height: none;
     width: 100%;
+    transition: all var(--duration-normal) var(--ease-spring);
+  }
+  .notes-mobile-nav-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: var(--radius-sm);
+    background: var(--accent-subtle);
+    border: 1px solid var(--border-subtle);
+    color: var(--color-accent);
+    cursor: pointer;
+    margin-left: auto;
+    transition: all var(--duration-fast) var(--ease-spring);
+  }
+  .notes-mobile-nav-toggle .mobile-toggle-chevron {
+    transition: transform var(--duration-fast) var(--ease-spring);
+  }
+  .yohaku-notes-nav.is-mobile-collapsed .notes-mobile-nav-toggle .mobile-toggle-chevron {
+    transform: rotate(180deg);
+  }
+  .yohaku-notes-nav.is-mobile-collapsed .notes-search-wrapper,
+  .yohaku-notes-nav.is-mobile-collapsed .yohaku-nav-scroll,
+  .yohaku-notes-nav.is-mobile-collapsed .notes-sidebar-footer {
+    display: none;
   }
   .yohaku-nav-scroll {
     max-height: 240px;

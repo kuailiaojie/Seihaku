@@ -13,10 +13,10 @@
 
   var initialSummary = (initialNote && (initialNote.summary || initialNote.description))
     ? (initialNote.summary || initialNote.description)
-    : '留白不是空无一物，而是让风穿过文字的间隙，带去回响与呼吸。在此记录关于生活、技术与思维的即时灵感。';
+    : '';
   var initialCover = (initialNote && initialNote.meta && initialNote.meta.cover)
     ? initialNote.meta.cover
-    : url_for('/images/covers/drifting-through-the-world.png');
+    : url_for('/images/covers/default-cover.svg');
   var initialTopicName = (initialNote && initialNote.topic) ? initialNote.topic.name : (notesCfg.default_topic || __('nav.notes'));
 %>
 
@@ -35,6 +35,9 @@
         <button type="button" class="notes-topic-filter-btn" id="notes-topic-filter-btn" aria-haspopup="true" aria-expanded="false" title="<%= __('pages.notes_column') %>">
           <span id="current-topic-label"><%= initialTopicName %></span>
           <svg class="topic-chevron-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </button>
+        <button type="button" class="notes-mobile-nav-toggle" id="notes-mobile-nav-toggle" aria-label="<%= __('pages.notes_toggle_nav') %>" title="<%= __('pages.notes_toggle_nav') %>" aria-expanded="true">
+          <svg class="mobile-toggle-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"></polyline></svg>
         </button>
       </div>
 
@@ -58,15 +61,13 @@
           <%
             var isActive = initialNote && (initialNote.nid === note.nid);
             var cleanTitle = (note.title || '').replace(/^「|」$/g, '');
-            var padIndex = (idx + 1) < 10 ? '0' + (idx + 1) : (idx + 1);
             var noteTopic = note.topic ? note.topic.name : __('nav.notes');
           %>
           <li class="yohaku-nav-item <%= isActive ? 'active' : '' %>" data-nid="<%= note.nid %>" title="<%= cleanTitle %>">
             <div class="nav-item-indicator" aria-hidden="true"></div>
             <div class="nav-item-body">
               <div class="nav-item-meta">
-                <span class="nav-item-idx font-mono">#<%= padIndex %></span>
-                <span class="nav-item-topic font-mono"><%= noteTopic %></span>
+                <span class="nav-item-topic"><%= noteTopic %></span>
               </div>
               <span class="nav-item-title font-serif"><%= cleanTitle %></span>
             </div>
@@ -77,7 +78,7 @@
 
     <!-- 左侧底部简要状态 -->
     <div class="notes-sidebar-footer font-mono">
-      <span class="notes-total-count" id="notes-total-count">共 <%= (apiData.notes || []).length %> <%= __('hero.stats_posts') %></span>
+      <span class="notes-total-count" id="notes-total-count"><%= __('pages.notes_count', (apiData.notes || []).length) %></span>
     </div>
 
   </aside>
@@ -86,10 +87,9 @@
   <main class="yohaku-reader-main" id="yohaku-reader-main">
     <article class="yohaku-reader-card font-serif-mode" id="yohaku-reader-card">
       
-      <!-- 封面图横幅与标签胶囊 -->
+      <!-- 封面图横幅 (纯影像画框 · 告别角标遮挡) -->
       <div class="yohaku-reader-cover" id="yohaku-cover-box">
-        <span class="yohaku-topic-pill" id="yohaku-topic-pill"><%= initialTopicName %></span>
-        <img src="<%- initialCover %>" alt="<%= initialNote ? initialNote.title : 'Cover' %>" class="yohaku-cover-img" id="yohaku-cover-img" onerror="this.src='<%- url_for('images/covers/drifting-through-the-world.png') %>'">
+        <img src="<%- initialCover %>" alt="<%= initialNote ? initialNote.title : 'Cover' %>" class="yohaku-cover-img" id="yohaku-cover-img" onerror="this.src='<%- url_for('/images/covers/default-cover.svg') %>'">
         <div class="yohaku-cover-gradient"></div>
       </div>
 
@@ -100,19 +100,21 @@
         </h1>
         <div class="yohaku-meta-row">
           <div class="yohaku-meta-left">
-            <span class="yohaku-date-term font-mono" id="yohaku-date-term"><%= initialNote && initialNote.created ? initialNote.created.slice(0, 10) : '2026-10-31' %></span>
+            <span class="yohaku-topic-inline" id="yohaku-topic-pill"><%= initialTopicName %></span>
+            <span aria-hidden="true">·</span>
+            <span class="yohaku-date-term" id="yohaku-date-term"><%= initialNote && initialNote.created ? initialNote.created.slice(0, 10) : '' %></span>
           </div>
           <div class="yohaku-meta-right">
             <button type="button" class="notes-font-toggle-btn font-mono" id="yohaku-font-btn" title="Toggle Font">
               <span class="font-letter">A</span>
-              <span id="yohaku-font-label">Serif</span>
+              <span id="yohaku-font-label"><%= __('pages.notes_serif') %></span>
             </button>
           </div>
         </div>
       </div>
 
       <!-- 3. AI 智析摘要卡片 (AI Summary Block - 支持外部 API 实时接入) -->
-      <% if (aiSummaryCfg.enable !== false) { %>
+      <% if (aiSummaryCfg.enable === true && initialSummary) { %>
         <div class="seihaku-ai-summary-card" id="notes-summary-card">
           <div class="ai-summary-header">
             <div class="ai-summary-badge">
@@ -160,8 +162,7 @@
         <% if (noteRawText) { %>
           <%- (typeof markdown === 'function') ? markdown(noteRawText) : noteRawText %>
         <% } else { %>
-          <p>万物皆有裂痕，那是光照进来的地方。留白不是空无一物，而是让风穿过文字的间隙，带去回响与呼吸。</p>
-          <p>欢迎在 <code>source/_data/notes.yml</code> 中记录你的灵感与手记。</p>
+          <p><%= __('pages.notes_empty') %></p>
         <% } %>
       </div>
 
@@ -171,9 +172,11 @@
           <i class="far fa-heart"></i>
           <span><%= __('post.like') %></span>
         </button>
+        <% if (theme.slogan && theme.slogan.primary) { %>
         <div style="font-size: 0.8rem; color: var(--text-tertiary); font-family: var(--font-serif);">
-          <%= (theme.slogan && theme.slogan.primary) || "于方寸留白处，栖息万物微光。" %>
+          <%= theme.slogan.primary %>
         </div>
+        <% } %>
       </div>
 
     </article>
@@ -213,7 +216,7 @@
 
         <!-- 操作按钮组 -->
         <div class="toc-actions-cluster">
-          <button class="toc-icon-btn like-btn-trigger" id="notes-toc-like-btn" aria-label="<%= __('post.like') %>" title="<%= __('post.like') %>">
+          <button class="toc-icon-btn" id="notes-toc-like-btn" aria-label="<%= __('post.like') %>" title="<%= __('post.like') %>">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
               <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
             </svg>
@@ -243,23 +246,21 @@
 </div>
 
 <!-- 注入内置数据缓存与外部 AI Summary 配置 -->
-<script id="yohaku-notes-data" type="application/json"><%- JSON.stringify(apiData) %></script>
+<script id="yohaku-notes-data" type="application/json"><%- JSON.stringify(apiData).replace(/</g, '\\u003c') %></script>
 <script>
   window.__YOHAKU_CONFIG__ = <%- JSON.stringify({
     source: notesCfg.source || 'local',
     initialNid: initialNid,
     defaultTopic: initialTopicName,
     aiSummary: {
-      enable: aiSummaryCfg.enable !== false,
+      enable: aiSummaryCfg.enable === true,
       provider: aiSummaryCfg.provider || 'gemini',
       apiUrl: aiSummaryCfg.api_url || '',
       model: aiSummaryCfg.model || 'gemini-1.5-flash',
       modelLabel: aiSummaryCfg.model_label || 'AI',
-      prompt: aiSummaryCfg.prompt || '请用简练精辟的2-3句话总结以下手记的核心洞察：'
+      prompt: aiSummaryCfg.prompt || 'Summarize the key takeaways of this note in 2-3 concise sentences:'
     }
-  }) %>;
+  }).replace(/</g, '\\u003c') %>;
 </script>
 
-<!-- 引入客户端 Markdown 解析器与手记交互系统 -->
-<%- js('js/vendor/marked.min.js') %>
-<%- js('js/notes.js') %>
+<!-- 客户端 Markdown 解析器与手记交互脚本已统一在 layout.ejs 中全局加载，确保 PJAX 跳转稳定 -->

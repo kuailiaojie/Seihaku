@@ -2,7 +2,7 @@
   var searchCfg = (theme.features && theme.features.search) || {};
   var placeholder = searchCfg.placeholder || __('search.placeholder');
 %>
-<div id="seihaku-search-backdrop" class="seihaku-search-backdrop" aria-hidden="true">
+<div id="seihaku-search-backdrop" class="seihaku-search-backdrop" aria-hidden="true" inert>
   <div class="seihaku-search-dialog" role="dialog" aria-modal="true" aria-label="<%= __('header.search') %>">
     <div class="seihaku-search-header">
       <i class="fas fa-search seihaku-search-icon"></i>
@@ -13,10 +13,14 @@
         placeholder="<%= placeholder %>"
         autocomplete="off"
         aria-label="<%= placeholder %>"
+        aria-controls="seihaku-search-results"
+        aria-autocomplete="list"
+        role="combobox"
+        aria-expanded="true"
       >
-      <kbd class="seihaku-search-kbd font-mono" id="seihaku-search-esc-btn" title="<%= __('search.esc') %>"><%= __('search.esc') %></kbd>
+      <button type="button" class="seihaku-search-kbd font-mono" id="seihaku-search-esc-btn" title="<%= __('js.close') %>" aria-label="<%= __('js.close') %>"><%= __('search.esc') %></button>
     </div>
-    <div class="seihaku-search-results" id="seihaku-search-results">
+    <div class="seihaku-search-results" id="seihaku-search-results" role="region" aria-live="polite" aria-label="<%= __('search.title') || '搜索结果' %>">
       <div class="seihaku-search-empty font-serif">
         <%= __('search.empty_hint') %> · <span class="font-mono">⌘K / Ctrl+K</span>
       </div>

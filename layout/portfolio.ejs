@@ -1,6 +1,7 @@
 <%
   var portfolioCfg = theme.portfolio || {};
   var portfolioSource = portfolioCfg.source || 'github';
+  var featuredFirst = portfolioCfg.featured_first !== false;
   var ghCfg = portfolioCfg.github || (theme.platforms && theme.platforms.github) || {};
   var ghUsername = ghCfg.username ? String(ghCfg.username).trim() : '';
 
@@ -17,27 +18,28 @@
   } else {
     portfolioList = localList;
   }
+
+  var ghExtraHtml = '';
+  if (ghUsername) {
+    var ghUserSafe = String(ghUsername).replace(/[&<>"']/g, function(ch) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+    });
+    ghExtraHtml = '<a href="https://github.com/' + encodeURIComponent(ghUsername) + '" target="_blank" rel="noopener noreferrer" class="portfolio-github-profile-pill" title="GitHub Profile">'
+      + '<i class="fab fa-github" aria-hidden="true"></i>'
+      + '<span>@' + ghUserSafe + '</span>'
+      + '<i class="fas fa-arrow-up-right-from-square" aria-hidden="true" style="font-size: 0.72rem; opacity: 0.7;"></i>'
+      + '</a>';
+  }
 %>
 
 <div class="seihaku-page-container">
-  
-  <div class="page-header-block">
-    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;">
-      <div>
-        <span class="page-eyebrow font-mono">PORTFOLIO / <%= __('nav.portfolio') %></span>
-        <h1 class="page-title font-serif"><%= __('pages.portfolio_title') %></h1>
-        <p class="page-subtitle"><%= __('pages.portfolio_sub') %></p>
-      </div>
-
-      <% if (ghUsername) { %>
-        <a href="https://github.com/<%= ghUsername %>" target="_blank" rel="noopener noreferrer" class="portfolio-github-profile-pill font-mono" title="GitHub Profile">
-          <i class="fab fa-github"></i>
-          <span>@<%= ghUsername %></span>
-          <i class="fas fa-arrow-up-right-from-square" style="font-size: 0.72rem; opacity: 0.7;"></i>
-        </a>
-      <% } %>
-    </div>
-  </div>
+  <%- partial('partial/page_masthead', {
+    title: __('pages.portfolio_title'),
+    subtitle: __('pages.portfolio_sub'),
+    eyebrow: 'PORTFOLIO / ' + __('nav.portfolio'),
+    watermark: __('nav.portfolio'),
+    extraHtml: ghExtraHtml
+  }) %>
 
   <!-- 页面用户自定义导言 -->
   <% if (page.content && page.content.trim().length > 0) { %>
@@ -48,24 +50,35 @@
     </div>
   <% } %>
 
-  <div class="portfolio-grid" id="portfolio-grid" data-gh-user="<%= ghUsername %>" data-source="<%= portfolioSource %>" data-sort="<%= ghCfg.sort || 'stars' %>" data-limit="<%= ghCfg.limit || 12 %>" data-exclude-forks="<%= ghCfg.exclude_forks !== false %>">
+  <div
+    class="portfolio-grid<%= (featuredFirst && portfolioList.length >= 2) ? ' is-featured-layout' : '' %>"
+    id="portfolio-grid"
+    data-gh-user="<%= ghUsername %>"
+    data-source="<%= portfolioSource %>"
+    data-sort="<%= ghCfg.sort || 'stars' %>"
+    data-limit="<%= ghCfg.limit || 12 %>"
+    data-exclude-forks="<%= ghCfg.exclude_forks !== false %>"
+    data-featured-first="<%= featuredFirst %>"
+  >
     <% if (portfolioList && portfolioList.length > 0) { %>
-      <% portfolioList.forEach(function(item) { %>
-        <div class="portfolio-card">
+      <% portfolioList.forEach(function(item, idx) { %>
+        <article class="portfolio-card seihaku-reveal<%= (featuredFirst && portfolioList.length >= 2 && idx === 0) ? ' is-featured' : '' %>" data-reveal>
+          <% if (item.cover) { %>
           <div class="portfolio-cover-frame">
-            <img src="<%- item.cover %>" alt="<%= item.title %>" loading="lazy" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=700&q=80';">
+            <img src="<%- item.cover %>" alt="<%= item.title %>" loading="lazy" onerror="this.closest('.portfolio-cover-frame').style.display='none';">
           </div>
+          <% } %>
 
           <div class="portfolio-content-body">
-            <span class="portfolio-badge-pill"><%= item.tag || __('nav.portfolio') %></span>
-            <h3 class="portfolio-item-title"><%= item.title %></h3>
+            <% if (item.tag) { %>
+              <div class="portfolio-item-meta"><%= item.tag %></div>
+            <% } %>
+            <h2 class="portfolio-item-title font-serif"><%= item.title %></h2>
             <p class="portfolio-item-desc"><%= item.desc %></p>
 
             <% if (item.tech && item.tech.length > 0) { %>
-              <div class="tech-tag-group" style="margin-bottom: 16px;">
-                <% item.tech.slice(0, 4).forEach(function(t) { %>
-                  <span class="tech-tag-pill" style="font-size: 0.72rem; padding: 2px 7px;"><%= t %></span>
-                <% }); %>
+              <div class="portfolio-tech-line">
+                <%= item.tech.slice(0, 4).join(' · ') %>
               </div>
             <% } %>
 
@@ -73,29 +86,28 @@
               <% if (item.url && item.url !== item.github) { %>
                 <a href="<%- item.url %>" class="portfolio-link-btn" target="_blank" rel="noopener noreferrer">
                   <span><%= __('portfolio.live_demo') || '访问项目' %></span>
-                  <i class="fas fa-external-link-alt" style="font-size: 0.8em;"></i>
+                  <i class="fas fa-arrow-right" style="font-size: 0.78em;"></i>
                 </a>
               <% } %>
               <% if (item.github) { %>
-                <a href="<%- item.github %>" class="portfolio-link-btn" style="color: var(--text-secondary); <%= (item.url && item.url !== item.github) ? 'margin-left: 12px;' : '' %>" target="_blank" rel="noopener noreferrer">
+                <a href="<%- item.github %>" class="portfolio-link-btn is-secondary" target="_blank" rel="noopener noreferrer">
                   <i class="fab fa-github"></i>
                   <span>GitHub</span>
                 </a>
               <% } %>
               <% if (item.metrics) { %>
-                <span style="margin-left: auto; font-family: var(--font-mono); font-size: 0.74rem; color: var(--text-tertiary);">
+                <span class="portfolio-metrics-text">
                   <%= item.metrics %>
                 </span>
               <% } %>
             </div>
           </div>
-        </div>
+        </article>
       <% }); %>
     <% } else if (ghUsername && portfolioSource !== 'local') { %>
-      <!-- 骨架加载卡片 (当正在从前端 GitHub API 实时拉取时展示) -->
       <div class="portfolio-skeleton-loading" style="grid-column: 1 / -1; text-align: center; padding: 60px 24px; color: var(--text-tertiary);">
         <i class="fas fa-circle-notch fa-spin" style="font-size: 1.8rem; color: var(--color-accent); margin-bottom: 16px;"></i>
-        <p class="font-mono" style="font-size: 0.88rem;">Syncing repositories from GitHub...</p>
+        <p style="font-size: 0.88rem;">Syncing repositories from GitHub...</p>
       </div>
     <% } else { %>
       <div class="seihaku-empty-state" style="grid-column: 1 / -1;">
@@ -104,10 +116,6 @@
       </div>
     <% } %>
   </div>
-
 </div>
 
-<!-- 客户端 GitHub 动态拉取脚本 (无服务端环境也可开箱即用) -->
-<% if (ghUsername && portfolioSource !== 'local') { %>
-  <%- js('js/portfolio.js') %>
-<% } %>
+<!-- 客户端 GitHub 动态拉取脚本已统一在 layout.ejs 中全局加载，确保 PJAX 跳转后仍可初始化 -->

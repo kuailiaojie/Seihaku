@@ -1,16 +1,16 @@
 <div class="seihaku-page-container">
-  <div class="page-header-block">
-    <span class="page-eyebrow font-mono">TAGS / <%= __('nav.tags') %></span>
-    <h1 class="page-title font-serif"><%= __('pages.tags_title') %></h1>
-    <p class="page-subtitle">
-      <%= page.description || __('pages.thinking_sub') %> (<%= site.tags.length %>)
-    </p>
-  </div>
+  <%- partial('partial/page_masthead', {
+    title: __('pages.tags_title'),
+    subtitle: page.description || __('pages.tags_sub'),
+    eyebrow: 'TAGS / ' + __('nav.tags'),
+    watermark: __('nav.tags'),
+    meta: '<strong>' + site.tags.length + '</strong> ' + __('nav.tags')
+  }) %>
 
   <!-- 页面用户自定义导言 -->
   <% if (page.content && page.content.trim().length > 0) { %>
-    <div class="post-article-card" style="margin-bottom: 32px; max-width: 860px; margin-left: auto; margin-right: auto;">
-      <div class="markdown-body">
+    <div class="post-article-card" style="margin-bottom: 36px;">
+      <div class="markdown-body font-serif">
         <%- page.content %>
       </div>
     </div>
@@ -18,11 +18,12 @@
 
   <div class="seihaku-tags-cloud-container">
     <% if (site.tags && site.tags.length > 0) { %>
-      <% site.tags.forEach(function(tag) { %>
-        <a href="<%- url_for(tag.path) %>" class="tag-cloud-card">
+      <% site.tags.sort('length', -1).forEach(function(tag) { %>
+        <% var weight = tag.posts.length >= 4 ? 'is-major' : (tag.posts.length >= 2 ? 'is-mid' : ''); %>
+        <a href="<%- url_for(tag.path) %>" class="tag-cloud-card seihaku-reveal <%= weight %>" data-reveal>
           <span class="tag-cloud-hash">#</span>
-          <span class="tag-cloud-name"><%= tag.name %></span>
-          <span class="tag-cloud-count font-mono"><%= tag.posts.length %></span>
+          <span class="tag-cloud-name font-serif"><%= tag.name %></span>
+          <span class="tag-cloud-count"><%= tag.posts.length %></span>
         </a>
       <% }); %>
     <% } else { %>

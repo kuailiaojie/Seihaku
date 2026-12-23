@@ -137,17 +137,18 @@ function escapeXml(str) {
 }
 
 // 4. 标准化手记数据流适配器 (纯粹规范化 source/_data/notes.yml，100% 本地自主解耦)
-function getNormalizedNotes(dataRef) {
+function getNormalizedNotes(dataRef, defaultTag) {
   const data = dataRef || {};
   const rawNotes = (data.notes && Array.isArray(data.notes)) ? data.notes : [];
+  const fallbackTag = defaultTag || 'Note';
   const topicsMap = {};
   const normalizedNotes = rawNotes.map(function (item, idx) {
     const nid = item.nid || (idx + 1);
-    const tagName = item.tag || '手记';
+    const tagName = item.tag || fallbackTag;
     topicsMap[tagName] = (topicsMap[tagName] || 0) + 1;
     const createdDate = item.date || item.time || new Date().toISOString();
-    const cleanTitle = (item.title || (item.content ? stripHtmlTags(item.content).slice(0, 24) : '手记')).replace(/^「|」$/g, '');
-    const coverUrl = item.cover || '/images/covers/drifting-through-the-world.png';
+    const cleanTitle = (item.title || (item.content ? stripHtmlTags(item.content).slice(0, 24) : fallbackTag)).replace(/^「|」$/g, '');
+    const coverUrl = item.cover || '/images/covers/default-cover.svg';
 
     return {
       nid: nid,
@@ -181,7 +182,9 @@ function getNormalizedNotes(dataRef) {
 
 hexo.extend.helper.register('seihaku_normalized_notes', function () {
   const data = (this.site && this.site.data) || {};
-  return getNormalizedNotes(data);
+  const lang = (this.config && this.config.language) || 'en';
+  const fallbackTag = String(lang).toLowerCase().startsWith('zh') ? '手记' : (String(lang).toLowerCase().startsWith('ja') ? '手記' : 'Note');
+  return getNormalizedNotes(data, fallbackTag);
 });
 
 // 5. 置顶文章排序辅助函数
@@ -230,7 +233,8 @@ hexo.extend.generator.register('seihaku_search_json', function (locals) {
   }
 
   // 同时索引手记数据 (Notes)
-  const normNotes = getNormalizedNotes(locals.data);
+  const siteLang = String(hexo.config.language || 'en').toLowerCase();
+  const normNotes = getNormalizedNotes(locals.data, siteLang.startsWith('zh') ? '手记' : (siteLang.startsWith('ja') ? '手記' : 'Note'));
   if (normNotes && Array.isArray(normNotes.notes)) {
     normNotes.notes.forEach(function (note) {
       const cleanTitle = (note.title || '手记').replace(/^「|」$/g, '');
@@ -276,12 +280,13 @@ if (!hexo.extend.generator.list()['feed']) {
 
     let xml = '<?xml version="1.0" encoding="utf-8"?>\n';
     xml += '<feed xmlns="http://www.w3.org/2005/Atom">\n';
-    xml += `  <title>${escapeXml(hexo.config.title || '栖白')}</title>\n`;
+    xml += `  <title>${escapeXml(hexo.config.title || 'Blog')}</title>\n`;
     xml += `  <link href="${cleanBase}/atom.xml" rel="self"/>\n`;
     xml += `  <link href="${cleanBase}/"/>\n`;
     xml += `  <updated>${updated}</updated>\n`;
     xml += `  <id>${cleanBase}/</id>\n`;
-    xml += `  <author><name>${escapeXml(hexo.config.author || '栖白')}</name></author>\n`;
+    const feedAuthor = hexo.config.author || (hexo.theme && hexo.theme.config && hexo.theme.config.author && hexo.theme.config.author.name) || hexo.config.title || 'Author';
+    xml += `  <author><name>${escapeXml(feedAuthor)}</name></author>\n`;
 
     posts.forEach(function (p) {
       const cleanPath = String(p.path || '').replace(/^\/+/, '');

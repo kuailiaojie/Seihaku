@@ -12,7 +12,7 @@ const { syncAll } = require('./platform_sync');
 
 // 页面定义列表：路径、布局、标题、描述
 const SEIHAKU_PAGES = [
-  { path: 'about/index.md', layout: 'about', title: '关于栖白', desc: '关于作者与本站的余白印记。' },
+  { path: 'about/index.md', layout: 'about', title: '关于本站', desc: '关于作者与这个空间的故事。' },
   { path: 'archives/index.md', layout: 'archive', title: '文稿归档', desc: '字句流转，岁月成篇。' },
   { path: 'bangumis/index.md', layout: 'bangumis', title: '二次元追番录', desc: '记录感动、治愈与沉思的动画作品。' },
   { path: 'categories/index.md', layout: 'categories', title: '分类专栏', desc: '结构化知识沉淀与分类探索。' },
@@ -26,6 +26,7 @@ const SEIHAKU_PAGES = [
   { path: 'portfolio/index.md', layout: 'portfolio', title: '精选项目展厅', desc: '心之所向，素履以往。' },
   { path: 'steam/index.md', layout: 'steam', title: 'Steam 游戏展馆', desc: '在数字虚拟世界中的沉浸探索。' },
   { path: 'tags/index.md', layout: 'tags', title: '标签画廊', desc: '灵感与思维脉络。' },
+  { path: 'thinking/index.md', layout: 'thinking', title: '深度思考', desc: '沉淀本质思考，拒绝信息噪音。' },
   { path: 'timeline/index.md', layout: 'timeline', title: '时光足迹', desc: '流年暗中偷换，记录生命痕迹。' }
 ];
 

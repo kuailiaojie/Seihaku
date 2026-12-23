@@ -54,7 +54,6 @@
   border-radius: 50%;
   border: 1.5px solid var(--border-subtle);
   border-top-color: var(--color-accent);
-  animation: preloaderSpin 2.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
 .zen-ring-inner {
@@ -64,16 +63,30 @@
   border-radius: 50%;
   border: 1px dashed var(--color-accent);
   opacity: 0.5;
-  animation: preloaderSpinReverse 4.8s linear infinite;
 }
 
 .zen-petal-center,
 .preloader-leaf-icon {
   font-size: 1.4rem;
-  animation: preloaderPulse 2.4s ease-in-out infinite;
   display: inline-block;
   position: relative;
   z-index: 2;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .zen-ring-outer,
+  .preloader-ripple-halo {
+    animation: preloaderSpin 2.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+
+  .zen-ring-inner {
+    animation: preloaderSpinReverse 4.8s linear infinite;
+  }
+
+  .zen-petal-center,
+  .preloader-leaf-icon {
+    animation: preloaderPulse 2.4s ease-in-out infinite;
+  }
 }
 
 @keyframes preloaderSpin {

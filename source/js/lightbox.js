@@ -12,27 +12,35 @@
 
   let currentGallery = [];
   let currentIndex = 0;
+  let lastLightboxTrigger = null;
 
   function initLightbox() {
+    const i18n = window.__SEIHAKU_I18N__ || {};
+    const labelClose = i18n.lightboxClose || "Close";
+    const labelPrev = i18n.lightboxPrev || "Previous image";
+    const labelNext = i18n.lightboxNext || "Next image";
     let backdrop = document.getElementById("seihaku-lightbox-backdrop");
     if (!backdrop) {
       backdrop = document.createElement("div");
       backdrop.id = "seihaku-lightbox-backdrop";
       backdrop.className = "seihaku-lightbox-backdrop";
+      backdrop.setAttribute("role", "dialog");
+      backdrop.setAttribute("aria-modal", "true");
+      backdrop.setAttribute("aria-label", labelClose);
       backdrop.innerHTML = `
         <div class="lightbox-content-box">
           <img id="seihaku-lightbox-img" class="lightbox-img" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3C/svg%3E" alt="Zoomed image">
           <div id="seihaku-lightbox-caption" class="lightbox-caption font-serif"></div>
           <div id="seihaku-lightbox-counter" class="lightbox-counter font-mono"></div>
         </div>
-        <button type="button" class="lightbox-close-btn" id="lightbox-close-btn" aria-label="关闭">&times;</button>
-        <button type="button" class="lightbox-nav-btn lightbox-prev-btn" id="lightbox-prev-btn" aria-label="上一张">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <button type="button" class="lightbox-close-btn" id="lightbox-close-btn" aria-label="${labelClose}">&times;</button>
+        <button type="button" class="lightbox-nav-btn lightbox-prev-btn" id="lightbox-prev-btn" aria-label="${labelPrev}">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polyline points="15 18 9 12 15 6"></polyline>
           </svg>
         </button>
-        <button type="button" class="lightbox-nav-btn lightbox-next-btn" id="lightbox-next-btn" aria-label="下一张">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <button type="button" class="lightbox-nav-btn lightbox-next-btn" id="lightbox-next-btn" aria-label="${labelNext}">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polyline points="9 18 15 12 9 6"></polyline>
           </svg>
         </button>
@@ -42,6 +50,10 @@
       function closeLightbox() {
         backdrop.classList.remove("is-active");
         document.body.style.overflow = "";
+        if (lastLightboxTrigger && typeof lastLightboxTrigger.focus === "function") {
+          try { lastLightboxTrigger.focus(); } catch (err) {}
+          lastLightboxTrigger = null;
+        }
       }
 
       backdrop.addEventListener("click", function (e) {
@@ -167,9 +179,14 @@
       img.addEventListener("click", function (e) {
         e.stopPropagation();
         currentIndex = idx;
+        lastLightboxTrigger = img;
         renderActiveImage();
         backdrop.classList.add("is-active");
         document.body.style.overflow = "hidden";
+        const closeBtn = document.getElementById("lightbox-close-btn");
+        if (closeBtn && typeof closeBtn.focus === "function") {
+          try { closeBtn.focus({ preventScroll: true }); } catch (err) {}
+        }
       });
     });
   }

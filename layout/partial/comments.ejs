@@ -164,8 +164,8 @@
     </script>
   <% } else { %>
     <div style="text-align: center; padding: 40px 24px; color: var(--text-tertiary); background: var(--bg-surface-elevated); border: 1px dashed var(--border-subtle); border-radius: var(--radius-lg);">
-      <p style="font-size: 0.88rem; margin: 0 0 6px 0;">已开启评论系统，但尚未配置服务端地址凭证。</p>
-      <span class="font-mono" style="font-size: 0.76rem; color: var(--color-accent);">请在 _config.yml 中完善 comment.<%= type %> 对应参数</span>
+      <p style="font-size: 0.88rem; margin: 0 0 6px 0;"><%= __('pages.comments_unconfigured_title') %></p>
+      <span class="font-mono" style="font-size: 0.76rem; color: var(--color-accent);"><%= __('pages.comments_unconfigured_desc', type) %></span>
     </div>
   <% } %>
 <% } %>

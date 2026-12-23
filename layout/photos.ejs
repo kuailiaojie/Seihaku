@@ -1,16 +1,19 @@
 <%
+  var photosCfg = theme.photos || {};
+  var photosLayout = photosCfg.layout === 'grid' ? 'grid' : 'masonry';
   var photosList = (site.data && site.data.photos && site.data.photos.length > 0)
     ? site.data.photos
-    : ((theme.photos && theme.photos.list) ? theme.photos.list : []);
+    : (photosCfg.list ? photosCfg.list : []);
 %>
 
 <div class="seihaku-page-container">
-  
-  <div class="page-header-block">
-    <span class="page-eyebrow font-mono">GALLERY / <%= __('nav.photos') %></span>
-    <h1 class="page-title font-serif"><%= __('pages.photos_title') %></h1>
-    <p class="page-subtitle"><%= __('pages.photos_sub') %></p>
-  </div>
+  <%- partial('partial/page_masthead', {
+    title: __('pages.photos_title'),
+    subtitle: __('pages.photos_sub'),
+    eyebrow: 'GALLERY / ' + __('nav.photos'),
+    watermark: __('nav.photos'),
+    meta: photosList && photosList.length ? ('<strong>' + photosList.length + '</strong> ' + __('pages.photos_frames')) : ''
+  }) %>
 
   <!-- 页面用户自定义导言 -->
   <% if (page.content && page.content.trim().length > 0) { %>
@@ -21,21 +24,25 @@
     </div>
   <% } %>
 
-  <div class="photos-masonry-grid">
+  <div class="photos-masonry-grid photos-layout-<%= photosLayout %>">
     <% if (photosList && photosList.length > 0) { %>
       <% photosList.forEach(function(photo) { %>
-        <figure class="photo-card">
-          <img src="<%- photo.url %>" alt="<%= photo.title %>" loading="lazy">
+        <figure class="photo-card seihaku-reveal" data-reveal>
+          <div class="photo-frame-box">
+            <img src="<%- photo.url %>" alt="<%= photo.title %>" loading="lazy">
+          </div>
           <figcaption class="photo-card-info">
             <div class="photo-title font-serif"><%= photo.title %></div>
             <div class="photo-exif-row">
-              <span><%= photo.location %></span>
+              <% if (photo.location) { %>
+                <span><%= photo.location %></span>
+              <% } %>
               <% if (photo.camera) { %>
-                <span>·</span>
+                <% if (photo.location) { %><span aria-hidden="true">·</span><% } %>
                 <span><%= photo.camera %></span>
               <% } %>
               <% if (photo.exif) { %>
-                <span>·</span>
+                <% if (photo.location || photo.camera) { %><span aria-hidden="true">·</span><% } %>
                 <span><%= photo.exif %></span>
               <% } %>
             </div>
@@ -43,11 +50,10 @@
         </figure>
       <% }); %>
     <% } else { %>
-      <div class="seihaku-empty-state" style="column-span: all;">
+      <div class="seihaku-empty-state" style="column-span: all; grid-column: 1 / -1;">
         <i class="fas fa-camera seihaku-empty-state-icon"></i>
         <p class="seihaku-empty-state-title"><%= __('pages.photos_empty') %></p>
       </div>
     <% } %>
   </div>
-
 </div>

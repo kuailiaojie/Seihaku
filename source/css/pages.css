@@ -52,6 +52,7 @@
   font-size: clamp(1.8rem, 3.2vw, 2.4rem);
   color: var(--text-primary);
   margin: 0 0 12px 0;
+  text-wrap: balance;
 }
 
 .page-header-block .page-subtitle {
@@ -146,8 +147,13 @@
   height: 18px;
   border-radius: 50%;
   background: rgba(16, 185, 129, 0.4);
-  animation: statusPulse 2.4s infinite ease-out;
   z-index: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .status-pulse-ring {
+    animation: statusPulse 2.4s infinite ease-out;
+  }
 }
 
 @keyframes statusPulse {
@@ -250,7 +256,8 @@
   box-shadow: 0 6px 16px rgba(var(--color-accent-rgb), 0.15);
 }
 
-.about-social-pill.copy-email-btn.copied {
+.about-social-pill.copy-email-btn.copied,
+.about-social-pill.copy-site-info-btn.copied {
   color: #10b981;
   border-color: #10b981;
   background: rgba(16, 185, 129, 0.08);
@@ -1006,7 +1013,7 @@
 
 .bangumi-search-box input {
   width: 100%;
-  padding: 8px 16px 8px 36px;
+  padding: 8px 36px 8px 36px;
   background: var(--bg-surface-elevated);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-full);
@@ -1014,6 +1021,33 @@
   color: var(--text-primary);
   outline: none;
   transition: all var(--duration-fast);
+}
+
+.bangumi-search-clear {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 50%;
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  line-height: 1;
+  color: var(--text-tertiary);
+  cursor: pointer;
+  transition: all var(--duration-fast);
+  padding: 0;
+}
+
+.bangumi-search-clear:hover {
+  color: var(--text-primary);
+  border-color: var(--color-accent);
+  background: var(--accent-subtle);
 }
 
 .bangumi-search-box input:focus {
@@ -1071,6 +1105,8 @@
   transition: all var(--duration-fast) var(--ease-apple);
   display: flex;
   flex-direction: column;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 360px;
 }
 
 .bangumi-card:hover {
@@ -1522,7 +1558,12 @@
   border-radius: 50%;
   background: var(--color-accent);
   box-shadow: 0 0 10px var(--color-accent);
-  animation: pulse-dot 2s infinite ease-in-out;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .docs-hero-badge .badge-dot {
+    animation: pulse-dot 2s infinite ease-in-out;
+  }
 }
 
 @keyframes pulse-dot {
@@ -1632,17 +1673,24 @@
   max-height: calc(100vh - 106px);
   overflow-y: auto;
   overflow-x: hidden;
+  overscroll-behavior: contain;
   scrollbar-width: thin;
-  scrollbar-color: var(--border-subtle) transparent;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
 }
 
-.docs-sidebar-inner::-webkit-scrollbar {
-  width: 5px;
-}
+@supports not (scrollbar-color: auto) {
+  .docs-sidebar-inner::-webkit-scrollbar {
+    width: 5px;
+  }
 
-.docs-sidebar-inner::-webkit-scrollbar-thumb {
-  background: var(--border-subtle);
-  border-radius: 4px;
+  .docs-sidebar-inner::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
+
+  .docs-sidebar-inner::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 4px;
+  }
 }
 
 /* 侧边栏项目快速切换器 */
@@ -2303,6 +2351,8 @@
   padding: 22px 26px;
   box-shadow: var(--shadow-sm);
   transition: all var(--duration-fast);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 180px;
 }
 
 .friendcircle-item:hover {
@@ -2507,6 +2557,8 @@
   box-shadow: var(--shadow-sm);
   display: flex;
   flex-direction: column;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 320px;
 }
 
 .steam-game-poster {
@@ -2790,6 +2842,8 @@
   border-radius: var(--radius-lg);
   text-decoration: none;
   transition: all var(--duration-fast) var(--ease-apple);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 68px;
 }
 
 .archive-entry-card:hover {
@@ -3443,5 +3497,740 @@
   .portfolio-grid {
     grid-template-columns: 1fr;
     gap: 16px;
+  }
+}
+
+/* ==============================================================================
+   15. Demolab 艺术级页头、滚动渐入与全专栏空间质感升级
+   ============================================================================== */
+
+/* 15.1 全站内容渐入动效 (Scroll Reveal · 仅基于 opacity 与 transform) */
+/* 仅在 JS 可用时启用初始隐藏，禁用脚本或脚本失败时内容仍完整可见 */
+.seihaku-reveal {
+  opacity: 1;
+  transform: none;
+}
+
+.seihaku-js .seihaku-reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.seihaku-js .seihaku-reveal.is-revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seihaku-js .seihaku-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* 15.2 建筑感统一专栏页头 (Page Masthead: editorial | centered | minimal) */
+.seihaku-page-masthead {
+  position: relative;
+  overflow: visible;
+  padding: clamp(1.25rem, 3.5vh, 2.5rem) 0 clamp(1.75rem, 4vh, 2.5rem);
+  margin-bottom: clamp(2rem, 5vh, 3rem);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.seihaku-masthead-watermark {
+  position: absolute;
+  right: 0;
+  bottom: 0.2rem;
+  font-size: clamp(4.5rem, 11vw, 8.5rem);
+  font-weight: 700;
+  line-height: 0.85;
+  letter-spacing: -0.04em;
+  color: var(--text-primary);
+  opacity: 0.04;
+  user-select: none;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.seihaku-masthead-aura {
+  position: absolute;
+  top: -15%;
+  right: 0;
+  width: min(440px, 60vw);
+  height: 130%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--color-accent) 10%, transparent) 0%, transparent 100%);
+  pointer-events: none;
+}
+
+.seihaku-masthead-inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.seihaku-masthead-main {
+  flex: 1;
+  min-width: 240px;
+}
+
+.seihaku-page-masthead .page-eyebrow {
+  display: block;
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  letter-spacing: 0.12em;
+  color: var(--color-accent);
+  margin-bottom: 8px;
+}
+
+.seihaku-page-masthead .page-title {
+  font-family: var(--font-serif);
+  font-size: clamp(2.15rem, 4.2vw, 3.35rem);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  color: var(--text-primary);
+  margin: 0 0 12px 0;
+  text-wrap: balance;
+}
+
+.seihaku-page-masthead .page-subtitle {
+  font-size: 1rem;
+  color: var(--text-secondary);
+  max-width: 54ch;
+  margin: 0;
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+
+.seihaku-masthead-aside {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.seihaku-masthead-meta {
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.875rem;
+  color: var(--text-tertiary);
+}
+
+.seihaku-masthead-meta strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+/* Centered 居中展览模式 */
+.seihaku-page-masthead.is-style-centered .seihaku-masthead-inner {
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.seihaku-page-masthead.is-style-centered .page-subtitle {
+  margin: 0 auto;
+}
+
+.seihaku-page-masthead.is-style-centered .seihaku-masthead-aside {
+  align-items: center;
+}
+
+.seihaku-page-masthead.is-style-centered .seihaku-masthead-watermark {
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+}
+
+/* Minimal 极简纯排印模式 */
+.seihaku-page-masthead.is-style-minimal {
+  padding: 0.75rem 0 1.25rem;
+  margin-bottom: 2rem;
+}
+
+.seihaku-page-masthead.is-style-minimal .seihaku-masthead-aura {
+  display: none;
+}
+
+/* 15.3 编年归档目录账本 (Year-Grouped Archives Ledger) */
+.archives-year-ledger {
+  display: flex;
+  flex-direction: column;
+  gap: 44px;
+}
+
+.archive-year-section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.archive-year-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.archive-year-label {
+  font-size: 1.65rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.archive-year-count {
+  font-size: 0.8125rem;
+  color: var(--text-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+
+.archives-articles-stack {
+  gap: 4px;
+}
+
+.archive-entry-card {
+  padding: 15px 18px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-bottom-color: var(--border-subtle);
+  border-radius: var(--radius-md);
+  gap: 16px;
+}
+
+.archive-entry-card:hover {
+  background: var(--bg-surface-elevated);
+  border-color: var(--border-focus);
+}
+
+.archive-entry-card:focus-visible,
+.category-block-card:focus-visible,
+.seihaku-btn-primary:focus-visible,
+.seihaku-btn-secondary:focus-visible,
+.seihaku-hero-scroll-stem:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+.seihaku-btn-primary:active,
+.seihaku-btn-secondary:active {
+  transform: translateY(0) scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photo-card:hover img,
+  .steam-game-card:hover img,
+  .category-block-card:hover,
+  .category-block-card:hover .category-card-arrow-icon,
+  .seihaku-btn-primary:hover,
+  .seihaku-btn-secondary:hover {
+    transform: none;
+  }
+  .timeline-item-row:hover .timeline-node-dot {
+    transform: translateY(-50%);
+  }
+}
+
+.archive-entry-main {
+  display: flex;
+  align-items: baseline;
+  gap: 18px;
+  flex: 1;
+  min-width: 0;
+}
+
+.archive-entry-date {
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-tertiary);
+  flex-shrink: 0;
+}
+
+.archive-entry-meta {
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.8125rem;
+}
+
+.archive-entry-cat {
+  color: var(--color-accent);
+  font-weight: 500;
+}
+
+/* 15.4 分类画廊与标签比例云 */
+.category-block-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 24px 26px;
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xl);
+  transition: transform 0.28s var(--ease-spring), border-color 0.2s ease, box-shadow 0.28s var(--ease-apple);
+}
+
+.category-block-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--border-focus);
+  box-shadow: var(--shadow-md);
+}
+
+.category-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.category-post-num {
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-accent);
+  font-weight: 500;
+}
+
+.category-card-arrow-icon {
+  color: var(--text-tertiary);
+  font-size: 0.85rem;
+  transition: transform 0.24s var(--ease-spring), color 0.2s ease;
+}
+
+.category-block-card:hover .category-card-arrow-icon {
+  color: var(--color-accent);
+  transform: translateX(4px);
+}
+
+.category-card-title {
+  font-size: 1.35rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.category-card-footer {
+  font-size: 0.8125rem;
+  color: var(--text-tertiary);
+}
+
+.tag-cloud-card.is-major {
+  border-color: color-mix(in srgb, var(--color-accent) 32%, var(--border-subtle));
+  background: color-mix(in srgb, var(--color-accent) 6%, var(--bg-surface-elevated));
+}
+
+.tag-cloud-card.is-major .tag-cloud-name {
+  font-size: 1.02rem;
+  font-weight: 600;
+}
+
+.tag-cloud-count {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 15.5 时光轴垂直水墨经线 (Timeline Meridian Spine) */
+.timeline-stream-container {
+  padding-left: 24px;
+}
+
+.timeline-stream-container::before {
+  content: "";
+  position: absolute;
+  left: 6px;
+  top: 8px;
+  bottom: 8px;
+  width: 1px;
+  background: linear-gradient(to bottom, transparent, var(--border-subtle) 8%, var(--border-subtle) 92%, transparent);
+}
+
+.timeline-month-label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-left: 14px;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-accent);
+  font-weight: 600;
+}
+
+.timeline-meridian-dot {
+  position: absolute;
+  left: -22px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  box-shadow: 0 0 0 4px var(--bg-base), 0 0 12px var(--accent-glow);
+}
+
+.timeline-item-row {
+  position: relative;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+}
+
+.timeline-item-row:hover {
+  background: var(--bg-surface-elevated);
+}
+
+.timeline-node-dot {
+  position: absolute;
+  left: -20px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--text-tertiary);
+  opacity: 0.55;
+  transition: background-color 0.2s ease, transform 0.2s var(--ease-spring), opacity 0.2s ease;
+}
+
+.timeline-item-row:hover .timeline-node-dot {
+  background: var(--color-accent);
+  opacity: 1;
+  transform: translateY(-50%) scale(1.4);
+}
+
+.timeline-day-num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 15.6 关于页面无噪身份横幅 (About Clean Identity Header) */
+.about-name-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+
+.about-name-row .about-name {
+  margin: 0;
+}
+
+.about-status-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8125rem;
+  color: #10b981;
+  font-weight: 500;
+}
+
+.about-status-inline .status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 8px rgba(16, 185, 129, 0.55);
+}
+
+.metric-number {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 15.7 精选项目建筑感双栏精选位 (Portfolio Featured First Showcase) */
+.portfolio-grid.is-featured-layout .portfolio-card.is-featured {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  align-items: stretch;
+}
+
+.portfolio-grid.is-featured-layout .portfolio-card.is-featured .portfolio-cover-frame {
+  height: 100%;
+  min-height: 280px;
+}
+
+.portfolio-grid.is-featured-layout .portfolio-card.is-featured .portfolio-content-body {
+  padding: 32px 36px;
+  justify-content: center;
+}
+
+.portfolio-grid.is-featured-layout .portfolio-card.is-featured .portfolio-item-title {
+  font-size: 1.65rem;
+}
+
+.portfolio-item-meta {
+  font-size: 0.8125rem;
+  color: var(--color-accent);
+  font-weight: 500;
+  margin-bottom: 6px;
+}
+
+.portfolio-tech-line {
+  font-size: 0.8125rem;
+  color: var(--text-tertiary);
+  margin-bottom: 18px;
+  line-height: 1.5;
+}
+
+.portfolio-link-btn.is-secondary {
+  color: var(--text-secondary);
+}
+
+.portfolio-metrics-text {
+  margin-left: auto;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-tertiary);
+}
+
+/* 15.8 光影画廊布局模式 (Photos Masonry & Exhibition Grid) */
+.photos-masonry-grid.photos-layout-grid {
+  column-count: initial;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 24px;
+}
+
+.photos-masonry-grid.photos-layout-grid .photo-card {
+  margin-bottom: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.photos-masonry-grid.photos-layout-grid .photo-frame-box {
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+}
+
+.photos-masonry-grid.photos-layout-grid .photo-frame-box img {
+  height: 100%;
+  object-fit: cover;
+}
+
+.photo-frame-box {
+  overflow: hidden;
+}
+
+.photo-card img {
+  transition: transform 0.5s var(--ease-apple);
+}
+
+.photo-card:hover img {
+  transform: scale(1.03);
+}
+
+.photo-exif-row {
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.78rem;
+}
+
+/* 15.9 追番页纯净状态指示 (Clean Bangumi Status Line) */
+.bangumi-status-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  color: var(--text-tertiary);
+  margin-bottom: 6px;
+}
+
+.bangumi-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #3b82f6;
+}
+
+.bangumi-status-dot.watching { background: #22c55e; }
+.bangumi-status-dot.wish { background: #eab308; }
+
+.bangumi-filter-bar {
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-subtle);
+  padding: 4px;
+  border-radius: var(--radius-full);
+  gap: 4px;
+}
+
+.bangumi-filter-btn {
+  border-color: transparent;
+  background: transparent;
+}
+
+.bangumi-filter-btn.active {
+  box-shadow: var(--shadow-sm);
+}
+
+/* 15.10 Steam / 友链 / 文档中心微调 */
+.steam-poster-frame {
+  overflow: hidden;
+}
+
+.steam-game-card img {
+  transition: transform 0.45s var(--ease-apple);
+}
+
+.steam-game-card:hover img {
+  transform: scale(1.04);
+}
+
+.steam-game-footer {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 4px;
+}
+
+.links-category-desc {
+  font-size: 0.8125rem;
+  color: var(--text-tertiary);
+  font-weight: 400;
+  margin-left: 8px;
+}
+
+.fc-site-name {
+  font-size: 0.8125rem;
+  color: var(--text-tertiary);
+}
+
+.docs-portal-header-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.docs-portal-stats {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-tertiary);
+}
+
+.docs-portal-stats strong {
+  color: var(--text-primary);
+}
+
+/* 15.11 全屏留白 404 舞台与通用主次 CTA 按钮 */
+.seihaku-404-stage {
+  position: relative;
+  min-height: calc(100dvh - 220px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  overflow: hidden;
+}
+
+.seihaku-404-watermark {
+  position: absolute;
+  font-size: clamp(10rem, 26vw, 22rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  color: var(--text-primary);
+  opacity: 0.04;
+  user-select: none;
+  pointer-events: none;
+}
+
+.seihaku-404-content {
+  position: relative;
+  z-index: 1;
+  max-width: 540px;
+}
+
+.seihaku-404-title {
+  font-size: clamp(2rem, 4.5vw, 3rem);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  color: var(--text-primary);
+  margin: 0 0 16px;
+}
+
+.seihaku-404-desc {
+  font-size: 1rem;
+  color: var(--text-secondary);
+  line-height: 1.85;
+  margin: 0 0 36px;
+}
+
+.seihaku-404-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.seihaku-btn-primary,
+.seihaku-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 22px;
+  border-radius: var(--radius-full);
+  font-size: 0.9rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: transform 0.22s var(--ease-spring), background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.22s ease;
+}
+
+.seihaku-btn-primary {
+  background: var(--color-accent);
+  color: #fefdfa;
+  border: 1px solid var(--color-accent);
+  box-shadow: 0 8px 20px var(--accent-glow);
+}
+
+.seihaku-btn-primary:hover {
+  transform: translateY(-2px);
+  background: var(--accent-hover);
+}
+
+.seihaku-btn-secondary {
+  background: var(--bg-surface-elevated);
+  color: var(--text-primary);
+  border: 1px solid var(--border-subtle);
+}
+
+.seihaku-btn-secondary:hover {
+  transform: translateY(-2px);
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+@media (max-width: 860px) {
+  .portfolio-grid.is-featured-layout .portfolio-card.is-featured {
+    grid-template-columns: 1fr;
+  }
+  .portfolio-grid.is-featured-layout .portfolio-card.is-featured .portfolio-cover-frame {
+    min-height: 200px;
+  }
+  .portfolio-grid.is-featured-layout .portfolio-card.is-featured .portfolio-content-body {
+    padding: 22px 24px;
+  }
+  .seihaku-masthead-aside {
+    align-items: flex-start;
+  }
+  .archive-entry-card {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+  .archive-entry-main {
+    width: 100%;
+    flex-direction: column;
+    gap: 4px;
   }
 }

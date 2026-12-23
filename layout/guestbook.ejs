@@ -1,17 +1,16 @@
 <div class="seihaku-page-container">
-  
-  <div class="page-header-block">
-    <span class="page-eyebrow font-mono">GUESTBOOK / <%= __('nav.guestbook') %></span>
-    <h1 class="page-title font-serif"><%= __('pages.guestbook_title') %></h1>
-    <p class="page-subtitle"><%= __('pages.guestbook_sub') %></p>
-  </div>
+  <%- partial('partial/page_masthead', {
+    title: __('pages.guestbook_title'),
+    subtitle: __('pages.guestbook_sub'),
+    eyebrow: 'GUESTBOOK / ' + __('nav.guestbook'),
+    watermark: __('nav.guestbook')
+  }) %>
 
   <div class="guestbook-wrapper">
-    
     <!-- 留言须知与寄语卡片 -->
-    <div class="guestbook-banner-card">
+    <div class="guestbook-banner-card seihaku-reveal" data-reveal>
       <h3><i class="far fa-paper-plane" style="color: var(--color-accent); margin-right: 8px;"></i> <%= __('post.comments_title') %></h3>
-      <p style="margin: 0; font-size: 0.88rem; color: var(--text-secondary); line-height: 1.7;">
+      <p style="margin: 0; font-size: 0.92rem; color: var(--text-secondary); line-height: 1.75;">
         <%= __('post.comments_desc') %>
       </p>
     </div>
@@ -26,19 +25,18 @@
     <% } %>
 
     <!-- 独立留言评论系统容器 -->
-    <div class="guestbook-comment-area">
+    <div class="guestbook-comment-area seihaku-reveal" data-reveal>
       <% if (theme.comment && theme.comment.enable) { %>
         <%- partial('partial/comments') %>
       <% } else { %>
-        <div style="text-align: center; padding: 48px 24px; color: var(--text-tertiary); background: var(--bg-surface-elevated); border: 1px dashed var(--border-subtle); border-radius: var(--radius-xl);">
-          <i class="far fa-comments" style="font-size: 2.4rem; color: var(--color-accent); opacity: 0.6; margin-bottom: 16px; display: inline-block;"></i>
-          <p style="font-size: 0.88rem; max-width: 440px; margin: 0 auto; line-height: 1.6;">
+        <div class="seihaku-empty-state">
+          <i class="far fa-comments seihaku-empty-state-icon"></i>
+          <h4 class="seihaku-empty-state-title"><%= __('post.comments_title') %></h4>
+          <p class="seihaku-empty-state-desc">
             <%= __('post.comments_desc') %>
           </p>
         </div>
       <% } %>
     </div>
-
   </div>
-
 </div>

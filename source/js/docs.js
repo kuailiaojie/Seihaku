@@ -131,18 +131,26 @@
     }
 
     let scrollTimeout = null;
+    if (window.__seihakuDocsScrollAbort) {
+      try { window.__seihakuDocsScrollAbort.abort(); } catch (e) {}
+    }
+    const scrollAbort = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    window.__seihakuDocsScrollAbort = scrollAbort;
+    const scrollOpts = scrollAbort ? { passive: true, signal: scrollAbort.signal } : { passive: true };
     window.addEventListener('scroll', function () {
+      if (!document.querySelector('.seihaku-docs-workstation') || !document.body.contains(docsContainer)) return;
       if (!scrollTimeout) {
         scrollTimeout = setTimeout(function () {
           updateActiveHeading();
           scrollTimeout = null;
         }, 60);
       }
-    }, { passive: true });
+    }, scrollOpts);
 
     updateActiveHeading();
 
     // 点击导航项平滑滚动，并在移动端自动收起抽屉
+    const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const allDocLinks = document.querySelectorAll('.docs-nav-link, .docs-subnav-link, .docs-anchor-link');
     allDocLinks.forEach(function (link) {
       link.addEventListener('click', function (e) {
@@ -152,7 +160,7 @@
           if (targetElem) {
             e.preventDefault();
             const top = targetElem.getBoundingClientRect().top + window.pageYOffset - 84;
-            window.scrollTo({ top: top, behavior: 'smooth' });
+            window.scrollTo({ top: top, behavior: reduceMotion ? 'auto' : 'smooth' });
             history.pushState(null, '', href);
             if (window.innerWidth <= 960) {
               closeDrawer();

@@ -5,12 +5,12 @@
 %>
 
 <div class="seihaku-page-container">
-  
-  <div class="page-header-block">
-    <span class="page-eyebrow font-mono">EQUIPMENTS / <%= __('nav.equipments') %></span>
-    <h1 class="page-title font-serif"><%= __('pages.equipments_title') %></h1>
-    <p class="page-subtitle"><%= __('pages.equipments_sub') %></p>
-  </div>
+  <%- partial('partial/page_masthead', {
+    title: __('pages.equipments_title'),
+    subtitle: __('pages.equipments_sub'),
+    eyebrow: 'EQUIPMENTS / ' + __('nav.equipments'),
+    watermark: __('nav.equipments')
+  }) %>
 
   <!-- 页面用户自定义导言 -->
   <% if (page.content && page.content.trim().length > 0) { %>
@@ -23,9 +23,9 @@
 
   <% if (eqGroups && eqGroups.length > 0) { %>
     <% eqGroups.forEach(function(group) { %>
-      <div class="equipments-group">
-        <h2 class="equipments-group-title">
-          <i class="fas fa-tools" style="color: var(--color-accent); font-size: 0.9em;"></i>
+      <section class="equipments-group seihaku-reveal" data-reveal>
+        <h2 class="equipments-group-title font-serif">
+          <i class="fas fa-tools" style="color: var(--color-accent); font-size: 0.88em;"></i>
           <span><%= group.category %></span>
         </h2>
 
@@ -34,14 +34,14 @@
             <div class="equipment-card">
               <img src="<%- item.thumb %>" alt="<%= item.name %>" class="equipment-thumb" loading="lazy">
               <div class="equipment-details">
-                <div class="equipment-name"><%= item.name %></div>
+                <div class="equipment-name font-serif"><%= item.name %></div>
                 <div class="equipment-spec"><%= item.spec %></div>
                 <p class="equipment-review"><%= item.review %></p>
               </div>
             </div>
           <% }); %>
         </div>
-      </div>
+      </section>
     <% }); %>
   <% } else { %>
     <div class="seihaku-empty-state">
@@ -49,5 +49,4 @@
       <p class="seihaku-empty-state-title"><%= __('pages.equipments_empty') %></p>
     </div>
   <% } %>
-
 </div>

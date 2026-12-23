@@ -6,7 +6,7 @@
 
 <p align="center">
   <strong>Find tranquility in negative space; let drifting sparks dwell in clarity.</strong><br>
-  <em>A tranquil, product-minded Hexo theme blending Japanese Yohaku (余白) minimalism, Apple HIG fluid dynamic island interactions, and tri-lingual aesthetic typography.</em>
+  <em>A calm, typography-first Hexo theme blending Japanese Yohaku (余白) minimalism, Apple HIG fluid dynamic island interactions, and tri-lingual aesthetic typography.</em>
 </p>
 
 <p align="center">
@@ -16,8 +16,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/kuailiaojie/Seihaku/releases/tag/v0.2.0"><img src="https://img.shields.io/badge/Release-v0.2.0-emerald.svg?style=flat-square" alt="Release v0.2.0"></a>
-  <a href="https://www.npmjs.com/package/hexo-theme-seihaku"><img src="https://img.shields.io/badge/npm-hexo--theme--seihaku-cb3837.svg?style=flat-square" alt="npm package"></a>
+  <a href="https://github.com/kuailiaojie/Seihaku/releases/tag/v0.3.0"><img src="https://img.shields.io/badge/Release-v0.3.0-emerald.svg?style=flat-square" alt="Release v0.3.0"></a>
+  <a href="https://www.npmjs.com/package/@kuailiaojie/hexo-theme-seihaku"><img src="https://img.shields.io/badge/npm-@kuailiaojie%2Fhexo--theme--seihaku-cb3837.svg?style=flat-square" alt="npm package"></a>
   <a href="https://opensource.org/licenses/MIT"><img src="https://img.shields.io/badge/License-MIT-amber.svg?style=flat-square" alt="License: MIT"></a>
   <a href="https://hexo.io/"><img src="https://img.shields.io/badge/Hexo-%E2%89%A5%207.0.0-blue.svg?style=flat-square" alt="Hexo Version"></a>
   <a href="#-native-tri-lingual-internationalization-i18n"><img src="https://img.shields.io/badge/i18n-zh--CN%20%7C%20en%20%7C%20ja-rose.svg?style=flat-square" alt="i18n"></a>
@@ -87,7 +87,7 @@
 In your Hexo root directory:
 
 ```bash
-npm install hexo-theme-seihaku --save
+npm install hexo-theme-seihaku@npm:@kuailiaojie/hexo-theme-seihaku --save
 ```
 
 ### Method B: Clone from GitHub
@@ -115,7 +115,7 @@ Run the theme's built-in scaffold CLI:
 npx hexo seihaku:init
 ```
 
-> This automatically creates `_config.seihaku.yml` in your site root (safely decoupled from theme updates) and sets up all 15 specialized showcase pages.
+> This automatically creates `_config.seihaku.yml` in your site root (safely decoupled from theme updates) and sets up all 16 specialized showcase pages.
 
 ### 4. Start Local Development Server
 
@@ -129,7 +129,7 @@ Open `http://localhost:4000` in your browser to enter your tranquil Seihaku sanc
 
 ## 🏛️ Specialized Showcase Matrix
 
-Seihaku provides 15 dedicated showcase pages out of the box:
+Seihaku provides 16 dedicated showcase pages out of the box:
 
 | Route | Page Name | Features |
 | :--- | :--- | :--- |
@@ -137,6 +137,7 @@ Seihaku provides 15 dedicated showcase pages out of the box:
 | `/archives/` | **Archives** | Chronological timeline, total word count metrics, category pills |
 | `/notes/` | **Tranquil Notes** | Micro-blogging inspiration stream with instant search and topics |
 | `/timeline/` | **Timeline** | Dual-track milestones combining writings and life reflections |
+| `/thinking/` | **Deep Thinking** | Auto-aggregated long-form essays and notes filtered by categories/tags |
 | `/categories/` | **Categories** | Structured knowledge manuals and reading guides |
 | `/tags/` | **Tags Gallery** | Glowing capsule tag cloud with article linkages |
 | `/docs/` | **Docs Center** | In-depth engineering manuals and documentation columns |
@@ -148,59 +149,130 @@ Seihaku provides 15 dedicated showcase pages out of the box:
 | `/friends/` | **Kindred Spirits** | Elegant link cards with link exchange guidelines |
 | `/friendcircle/`| **Friend Circle** | Decentralized RSS live stream automatically aggregated from friends' feeds |
 | `/guestbook/` | **Guestbook** | Negative space echoes board with Waline / Twikoo / Giscus support |
-| `/about/` | **About Seihaku** | Personal persona, spatial pulse metrics, and social badges |
+| `/about/` | **About** | Personal profile, site metrics, and social badges |
 
 ---
 
 ## ⚙️ Decoupled Configuration (`_config.seihaku.yml`)
 
-All user preferences can be customized inside `_config.seihaku.yml` in your root directory:
+Theme defaults are generic examples (no personal branding and no bundled hero artwork). After running `npx hexo seihaku:init`, keep your preferences in `_config.seihaku.yml` in your site root so theme updates never conflict:
 
 ```yaml
 # 1. Identity & Style
 author:
-  name: "Seihaku"
+  name: ""                  # Empty uses site _config.yml author; set here to override
+  title: "Writer & Creator"
   avatar: "/images/avatar.svg"
-  signature: "Find tranquility in negative space."
+  description: "A calm personal blog for essays, notes and ideas."
+slogan:
+  primary: "Write quietly. Think deeply."   # Leave empty to hide
+  sub: "Essays, notes and small experiments."
 style:
-  preset: "sakura" # sakura | bamboo | indigo | charcoal
+  accent_color: ""          # Leave empty for preset; or set "#10b981"
+  preset: "sakura"          # sakura | bamboo | indigo | charcoal
 
-# 2. Top Dynamic Island
-island:
-  enable: true
-  music:
-    enable: true
-    title: "Tranquil Flow"
-    artist: "Seihaku"
+# 2. Header & Footer
+header:
+  hero_transparent: true
+  cinema_hide_on_hero: false
+footer:
+  since: 2024
+  start_date: ""            # Leave empty to compute days from since year
+  custom_text: ""           # Falls back to slogan.primary
+  icp: ""
 
-# 3. Home Stream & Hero
+# 3. Full-Screen 2.5D Parallax Hero
 hero:
-  greeting: "Hi, I'm"
-  typing_texts: ["Fluid UI Design.", "Minimalist Engineering.", "Digital Tranquility."]
-hitokoto:
   enable: true
-  auto_refresh: true
-  interval: 8500
+  fullscreen: true
+  layout: "editorial"       # editorial | centered | split
+  watermark: ""             # Falls back to author name
+  watermark_opacity: 0.085
+  parallax: true
+  parallax_intensity: 1.0
+  show_portrait: true
+  scroll_cue: true
+  h1_prefix: ""             # Leave empty for localized defaults
+  h1_italic: ""
+  h1_suffix: ""
+  badge_words: []           # Leave empty for localized default words
+  badge_delay: 2400
+  quote: ""                 # Falls back to slogan.primary
+  orbital_text: ""          # Leave empty for localized default
+  show_orbital: true
+  seal_text: ""             # Vertical seal text; leave empty to hide
+  show_stats: true
+  layers:
+    scene: ""               # Optional custom scene image (opaque 16:9 WebP/PNG, <= 300 KB)
+    near: ""                # Optional transparent foreground layer (PNG/WebP)
+    dark_invert: true       # Auto invert scene in dark mode; set false for colored/dark art
+  social: []                # e.g. [{ name: "GitHub", icon: "fab fa-github", link: "https://github.com/you" }]
 
-# 4. Code Blocks
-code_block:
-  mac_dots: true
-  copy_button: true
-  word_wrap: true
-  height_limit: 380
+# 4. Page Mastheads, Posts & Gallery
+pages:
+  masthead_style: "editorial" # editorial | centered | minimal
+  masthead_watermark: true
+  show_eyebrow: false
+post:
+  default_cover: ""         # Fallback cover for related posts; empty hides it
+  cover_parallax: true
+  drop_cap: false
+  copyright:
+    enable: true
+    copy_attribution: false # Append author/source when copying long text (default off)
+ai_summary:
+  enable: false             # Off by default; enable to show summary cards
+  model_label: "AI"
+  api_url: ""               # Secure proxy endpoint; empty uses local summary only
+portfolio:
+  featured_first: true
+photos:
+  layout: "masonry"         # masonry | grid
 
-# 5. Friend Circle RSS Live Aggregation
+# 5. Feature Toggles
+features:
+  preloader:
+    enable: false           # Off by default so first visit is never blocked
+  petal_breeze:
+    enable: true
+    petal_count: 10
+  scroll_reveal:
+    enable: true
+  offline_file_protocol: true # Relative URLs for subpath deploys and file:// preview
+  code_block:
+    mac_dots: true
+    copy_button: true
+    word_wrap: true
+    height_limit: 380
+
+# 6. Friend Circle RSS Aggregation
 friendcircle:
   enable: true
   auto_sync: true
   limit: 25
-  sources:
-    - name: "Innei"
-      url: "https://innei.in"
-      feed: "https://innei.in/feed"
+  sources: []
 ```
 
----
+### 🖼️ Custom Hero Layers (Optional — No Images Required by Default)
+
+The default hero is built entirely from inline SVG and CSS gradients, with **no bundled hero artwork and no image requests**. If you want your own visual:
+
+1. Generate a 16:9 image with any image tool (Midjourney, DALL·E, GPT Image, Nano Banana, Stable Diffusion, Figma, etc.), ideally 2560×1440, keeping the left side calm for text. Export as WebP (<= 300 KB) to your site at `source/images/hero-scene.webp`.
+2. Optionally create a transparent foreground layer on the same canvas (e.g. branches or geometric shapes anchored top-right) and save it as `source/images/hero-near.webp`.
+3. Enable them in `_config.seihaku.yml`:
+
+```yaml
+hero:
+  layers:
+    scene: "/images/hero-scene.webp"
+    near: "/images/hero-near.webp"
+    dark_invert: true   # true for monochrome ink art; false for colored or dark-native artwork
+```
+
+- `scene` is an opaque 16:9 backdrop; if it fails to load, the built-in ink SVG remains visible as a graceful fallback.
+- `near` is an optional transparent PNG/WebP layer, best weighted toward the top-right; leave empty to omit.
+- `dark_invert: true` automatically inverts and hue-rotates `scene` in dark mode. Set it to `false` for full-color or dark-native artwork; the theme then only dims it slightly.
+- External image URLs are supported too. Compress your images and avoid committing large originals to the theme repository.
 
 ## 🛠️ CLI Commands
 

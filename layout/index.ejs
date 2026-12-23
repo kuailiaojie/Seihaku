@@ -41,6 +41,8 @@
 
 <%
   var streamCfg = theme.stream || {};
+  var pagesCfg = theme.pages || {};
+  var showEyebrow = pagesCfg.show_eyebrow === true;
   var normNotesObj = (typeof seihaku_normalized_notes === 'function') ? seihaku_normalized_notes() : null;
   var musingsList = (normNotesObj && normNotesObj.notes && normNotesObj.notes.length > 0)
     ? normNotesObj.notes
@@ -54,7 +56,9 @@
     <!-- 左列：近期笔墨 (Recent Writing) -->
     <div class="stream-column-writing">
       <div class="column-header">
-        <span class="column-eyebrow"><%= streamCfg.left_title_en || __('stream.recent_writing_sub') %></span>
+        <% if (showEyebrow) { %>
+          <span class="column-eyebrow"><%= streamCfg.left_title_en || __('stream.recent_writing_sub') %></span>
+        <% } %>
         <h2 class="column-title font-serif"><%= streamCfg.left_title_zh || __('stream.recent_writing') %></h2>
       </div>
 
@@ -65,7 +69,7 @@
         <% if (postsList && postsList.length > 0) { %>
           <% postsList.forEach(function(post, index) { %>
             <% var isPinned = post.sticky || post.pin; %>
-            <article class="writing-item <%= index === 0 ? 'writing-item-featured' : '' %>">
+            <article class="writing-item seihaku-reveal <%= index === 0 ? 'writing-item-featured' : '' %>" data-reveal>
               <% if (index === 0) { %>
                 <!-- 最新首篇精选展示卡片 -->
                 <div class="featured-writing-card">
@@ -110,9 +114,9 @@
                   <% } %>
                 </div>
               <% } else { %>
-                <!-- 后续文章以整齐数字标号排列 -->
+                <!-- 后续文章以静谧墨点书目行排列 -->
                 <div class="standard-writing-row">
-                  <span class="item-index-num"><%= index < 10 ? '0' + index : index %></span>
+                  <span class="item-ledger-dot" aria-hidden="true"></span>
                   <div class="item-main-content">
                     <div class="flex-title-date-row">
                       <h3 class="standard-title">
@@ -138,7 +142,10 @@
             </article>
           <% }); %>
         <% } else { %>
-          <div class="empty-state" style="padding: 40px 16px; text-align: center; color: var(--text-tertiary);"><%= __('stream.empty_writing') %></div>
+          <div class="seihaku-empty-state">
+            <i class="far fa-newspaper seihaku-empty-state-icon"></i>
+            <p class="seihaku-empty-state-title"><%= __('stream.empty_writing') %></p>
+          </div>
         <% } %>
       </div>
 
@@ -149,14 +156,16 @@
     <!-- 右列：碎念手记 (Musings & Notes) -->
     <div class="stream-column-musings">
       <div class="column-header">
-        <span class="column-eyebrow"><%= streamCfg.right_title_en || __('stream.musings_sub') %></span>
+        <% if (showEyebrow) { %>
+          <span class="column-eyebrow"><%= streamCfg.right_title_en || __('stream.musings_sub') %></span>
+        <% } %>
         <h2 class="column-title font-serif"><%= streamCfg.right_title_zh || __('stream.musings') %></h2>
       </div>
 
       <div class="musings-feed-list">
         <% if (musingsList && musingsList.length > 0) { %>
           <% musingsList.slice(0, 6).forEach(function(item) { %>
-            <a href="<%- url_for('/notes?nid=' + (item.nid || 1)) %>" class="musing-card-link" style="text-decoration: none; color: inherit; display: block;">
+            <a href="<%- url_for('/notes?nid=' + (item.nid || 1)) %>" class="musing-card-link seihaku-reveal" data-reveal style="text-decoration: none; color: inherit; display: block;">
               <div class="musing-card">
                 <div class="musing-header">
                   <span class="musing-tag"><%= (item.topic ? item.topic.name : item.tag) || __('nav.notes') %></span>
@@ -173,7 +182,10 @@
             </a>
           <% }); %>
         <% } else { %>
-          <div class="empty-state" style="padding: 40px 16px; text-align: center; color: var(--text-tertiary);"><%= __('stream.empty_musings') %></div>
+          <div class="seihaku-empty-state">
+            <i class="far fa-comment-dots seihaku-empty-state-icon"></i>
+            <p class="seihaku-empty-state-title"><%= __('stream.empty_musings') %></p>
+          </div>
         <% } %>
 
         <a href="<%- url_for('/notes') %>" class="musings-view-all">

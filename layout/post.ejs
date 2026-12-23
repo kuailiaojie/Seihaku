@@ -12,9 +12,13 @@
     <!-- 文章主体排版区 (纯净无框 · 720px 黄金呼吸视界) -->
     <article class="post-content-container">
       
-      <!-- 文章头部元数据与标题 -->
+      <!-- 文章头部元数据与标题 (标题领衔 · 元数据衬托) -->
       <header class="post-header">
-        <div class="post-meta-strip font-mono">
+        <h1 class="post-title font-serif">
+          <%= page.title %>
+        </h1>
+
+        <div class="post-meta-strip">
           <time datetime="<%= date_xml(page.date) %>" class="post-meta-item">
             <i class="far fa-calendar-alt"></i>
             <span><%= date(page.date, 'YYYY-MM-DD') %></span>
@@ -31,7 +35,6 @@
           <% if (page.updated && date(page.updated, 'YYYY-MM-DD') !== date(page.date, 'YYYY-MM-DD')) { %>
             <%
               var updatedTitle = __('post.updated');
-              if (!updatedTitle || updatedTitle === 'post.updated') updatedTitle = '最后更新';
             %>
             <span class="meta-dot">·</span>
             <time datetime="<%= date_xml(page.updated) %>" class="post-meta-item" title="<%= updatedTitle %>">
@@ -61,7 +64,6 @@
           <% if (theme.comment && theme.comment.enable && theme.comment.type === 'waline' && theme.comment.waline && theme.comment.waline.pageview !== false) { %>
             <%
               var pageviewsTitle = __('post.pageviews');
-              if (!pageviewsTitle || pageviewsTitle === 'post.pageviews') pageviewsTitle = '阅读量';
             %>
             <span class="meta-dot">·</span>
             <span class="post-meta-item" title="<%= pageviewsTitle %>">
@@ -72,21 +74,17 @@
 
           <% if (hasToc) { %>
             <span class="meta-dot mobile-only-meta">·</span>
-            <button type="button" class="post-meta-item post-meta-toc-btn font-mono" id="post-meta-toc-trigger" title="<%= __('post.toc') %>">
+            <button type="button" class="post-meta-item post-meta-toc-btn" id="post-meta-toc-trigger" title="<%= __('post.toc') %>">
               <i class="fas fa-list-ul"></i>
               <span><%= __('post.toc') %></span>
             </button>
           <% } %>
         </div>
-
-        <h1 class="post-title font-serif">
-          <%= page.title %>
-        </h1>
       </header>
 
-      <!-- 文章宽幅封面图 (与 760px 正文视界同宽 · 居中圆角微光插图) -->
+      <!-- 文章宽幅封面图 (与 760px 正文视界同宽 · 轻柔滚动视差景深) -->
       <% if (coverImg) { %>
-        <div class="post-cover-wrapper">
+        <div class="post-cover-wrapper <%= postCfg.cover_parallax !== false ? 'has-cover-parallax' : '' %>">
           <img src="<%- url_for(coverImg) %>" alt="<%= page.title %>" class="post-cover-image" loading="lazy">
         </div>
       <% } %>
@@ -96,9 +94,9 @@
       <% if (seriesData) { %>
         <div class="seihaku-series-card">
           <div class="series-header">
-            <span class="series-badge font-mono"><i class="fas fa-layer-group"></i> 连载专栏</span>
+            <span class="series-badge font-mono"><i class="fas fa-layer-group"></i> <%= __('post.series_badge') %></span>
             <span class="series-title font-serif"><%= seriesData.name %></span>
-            <span class="series-counter font-mono">(第 <%= seriesData.currentIndex %> / <%= seriesData.total %> 篇)</span>
+            <span class="series-counter font-mono">(<%= __('post.series_counter', seriesData.currentIndex, seriesData.total) %>)</span>
           </div>
           <div class="series-list">
             <% seriesData.posts.forEach(function(sp, idx) { %>
@@ -106,7 +104,7 @@
                 <span class="series-index font-mono"><%= idx + 1 %>.</span>
                 <span class="series-item-title"><%= sp.title %></span>
                 <% if (sp._id === page._id) { %>
-                  <span class="series-current-pill font-mono">正在阅读</span>
+                  <span class="series-current-pill font-mono"><%= __('post.reading_now') %></span>
                 <% } %>
               </a>
             <% }); %>
@@ -119,7 +117,7 @@
         var aiSummaryCfg = theme.ai_summary || {};
         var postSummary = page.summary || page.description || (page.content ? strip_html(page.content).slice(0, 180).trim() + '...' : '');
       %>
-      <% if (aiSummaryCfg.enable !== false && postSummary) { %>
+      <% if (aiSummaryCfg.enable === true && postSummary) { %>
         <div class="seihaku-ai-summary-card post-ai-summary-card" id="post-ai-summary-card">
           <div class="ai-summary-header">
             <div class="ai-summary-badge">
@@ -166,7 +164,6 @@
       <% if (showOutdateNotice) { %>
         <%
           var outdateText = __('post.outdate_notice', daysPast);
-          if (!outdateText || outdateText === 'post.outdate_notice') outdateText = `本文最后更新于 ${daysPast} 天前，文中部分依赖版本或接口设计可能已发生演进，请注意参考核实。`;
         %>
         <div class="seihaku-outdate-notice">
           <i class="fas fa-history outdate-icon"></i>
@@ -175,15 +172,16 @@
       <% } %>
 
       <!-- 文章正文主体 (1.92 舒适行距与人文墨韵) -->
-      <div class="markdown-body" id="article-body">
+      <% var useDropCap = (postCfg.drop_cap === true || page.drop_cap === true) && !page.password; %>
+      <div class="markdown-body<%= useDropCap ? ' has-drop-cap' : '' %>" id="article-body">
         <% if (page.password) { %>
           <div class="seihaku-protected-post" id="post-protected-box" data-cipher="<%- Buffer.from(page.content).toString('base64') %>" data-salt="<%- page.password %>">
             <div class="protected-lock-icon"><i class="fas fa-lock"></i></div>
-            <h3 class="protected-title font-serif">该文稿受余白密码保护</h3>
-            <p class="protected-desc">此文稿包含私密手记或未公开草稿，请输入访问密码以解锁完整阅读视界。</p>
+            <h3 class="protected-title font-serif"><%= __('post.protected_title') %></h3>
+            <p class="protected-desc"><%= __('post.protected_desc') %></p>
             <form class="protected-form" onsubmit="window.unlockSeihakuPost(event)">
-              <input type="password" id="post-unlock-pwd" placeholder="请输入访问密码..." class="protected-input font-mono" required autocomplete="off">
-              <button type="submit" class="protected-submit-btn font-mono">解密阅读</button>
+              <input type="password" id="post-unlock-pwd" placeholder="<%= __('post.protected_placeholder') %>" class="protected-input font-mono" required autocomplete="off">
+              <button type="submit" class="protected-submit-btn font-mono"><%= __('post.protected_unlock') %></button>
             </form>
           </div>
         <% } else { %>
@@ -251,7 +249,7 @@
           <div class="copyright-title font-serif">《<%= page.title %>》</div>
           <div class="copyright-item">
             <span class="copyright-label"><%= __('post.copyright_author') %></span>
-            <span class="copyright-val"><%= config.author || (theme.author && theme.author.name) %></span>
+            <span class="copyright-val"><%= (theme.author && theme.author.name) || config.author || '' %></span>
           </div>
           <div class="copyright-item">
             <span class="copyright-label"><%= __('post.copyright_link') %></span>
@@ -292,7 +290,6 @@
       <% if (relatedList && relatedList.length) { %>
         <%
           var relatedTitle = __('post.related_posts');
-          if (!relatedTitle || relatedTitle === 'post.related_posts') relatedTitle = '相关文稿推荐';
         %>
         <div class="post-related-wrapper">
           <div class="related-header">
@@ -444,7 +441,7 @@
               <i class="fas fa-arrow-up"></i>
               <span><%= __('post.back_to_top') %></span>
             </button>
-            <button type="button" class="mobile-sheet-close-btn" id="mobile-toc-close-btn" aria-label="<%= __('search.esc') %>">
+            <button type="button" class="mobile-sheet-close-btn" id="mobile-toc-close-btn" aria-label="<%= __('js.close') %>">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <line x1="18" y1="6" x2="6" y2="18"></line>
                 <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -492,11 +489,12 @@
           provider: (theme.ai_summary && theme.ai_summary.provider) || 'gemini',
           api_url: (theme.ai_summary && theme.ai_summary.api_url) || '',
           model: (theme.ai_summary && theme.ai_summary.model) || 'gemini-1.5-flash',
-          prompt: (theme.ai_summary && theme.ai_summary.prompt) || '请用简练精辟的2-3句话总结以下长文的核心观点：'
-        }) %>;
+          prompt: (theme.ai_summary && theme.ai_summary.prompt) || 'Summarize the key takeaways in 2-3 concise sentences:'
+        }).replace(/</g, '\\u003c') %>;
+        var aiI18n = window.__SEIHAKU_I18N__ || {};
         if (!aiCfg.api_url) {
           if (window.showSeihakuToast) {
-            window.showSeihakuToast('当前使用本地静态智析摘要（可在 _config.yml 配置安全代理端点 api_url）');
+            window.showSeihakuToast(aiI18n.aiStaticHint || 'Using local static summary.');
           }
           return;
         }
@@ -506,7 +504,7 @@
 
         var articleBody = document.getElementById('article-body');
         var articleText = (articleBody ? articleBody.innerText : '').slice(0, 4000);
-        var promptPrefix = aiCfg.prompt || '请用简练精辟的2-3句话总结以下长文的核心观点：';
+        var promptPrefix = aiCfg.prompt || 'Summarize the key takeaways in 2-3 concise sentences:';
 
         var callPromise;
         if (aiCfg.provider === 'gemini') {
@@ -533,14 +531,14 @@
         callPromise.then(function(result) {
           if (result) {
             summaryTextEl.textContent = result.trim();
-            if (window.showSeihakuToast) window.showSeihakuToast('AI 智析摘要已刷新 ✨');
+            if (window.showSeihakuToast) window.showSeihakuToast(aiI18n.aiRefreshSuccess || 'AI summary refreshed');
           } else {
-            throw new Error('未获取到返回内容');
+            throw new Error(aiI18n.aiEmpty || 'No content returned');
           }
         }).catch(function(err) {
           console.error('[AI Summary Error]', err);
           if (window.showSeihakuToast) {
-            window.showSeihakuToast('调用外部 AI 代理端点失败，请检查网络连接');
+            window.showSeihakuToast(aiI18n.aiRefreshFail || 'Failed to reach the external AI endpoint.');
           }
         }).finally(function() {
           if (loadingOverlay) loadingOverlay.style.display = 'none';

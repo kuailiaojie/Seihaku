@@ -44,22 +44,34 @@
   }
 
   var navMenu = typeof seihaku_nav_menu === 'function' ? seihaku_nav_menu() : [];
+  var siteTitle = config.title || (theme.author && theme.author.name) || 'Blog';
+  var authorAvatar = (theme.author && theme.author.avatar) || '/images/avatar.svg';
 %>
 
-<header class="seihaku-capsule-header-wrapper" id="site-header">
+<%
+  var headerCfg = theme.header || {};
+  var heroCfg = theme.hero || {};
+  var hasHomeHero = (typeof is_home === 'function' ? is_home() : false) && (!page.current || page.current === 1) && (heroCfg.enable !== false);
+  var heroTransparent = headerCfg.hero_transparent !== false;
+  var cinemaHide = headerCfg.cinema_hide_on_hero === true;
+  var headerClasses = ['seihaku-capsule-header-wrapper'];
+  if (hasHomeHero && heroTransparent) headerClasses.push('is-over-hero');
+  if (hasHomeHero && cinemaHide) headerClasses.push('is-cinema-hidden');
+%>
+<header class="<%= headerClasses.join(' ') %>" id="site-header" data-hero-transparent="<%= heroTransparent %>" data-cinema-hide="<%= cinemaHide %>">
   <div class="seihaku-capsule-nav-dock" id="capsule-nav-dock">
     <!-- Left: 头像与品牌 -->
     <div class="capsule-dock-left-group">
-      <a href="<%- url_for('/') %>" class="capsule-dock-avatar" aria-label="<%= __('nav.home') %>" title="<%= config.title || (theme.author && theme.author.name) || '栖白' %>">
+      <a href="<%- url_for('/') %>" class="capsule-dock-avatar" aria-label="<%= __('nav.home') %>" title="<%= siteTitle %>">
         <img 
-          src="<%- url_for((theme.author && theme.author.avatar) || '/images/avatar.svg') %>" 
-          alt="<%= (theme.author && theme.author.name) || 'Avatar' %>" 
+          src="<%- url_for(authorAvatar) %>" 
+          alt="<%= (theme.author && theme.author.name) || config.author || siteTitle %>" 
           class="capsule-dock-avatar-img"
         >
         <span class="capsule-dock-pulse-dot" title="<%= __('header.online') %>"></span>
       </a>
-      <a href="<%- url_for('/') %>" class="capsule-dock-brand font-serif" title="<%= config.title || (theme.author && theme.author.name) || '栖白' %>">
-        <%= config.title || "栖白" %>
+      <a href="<%- url_for('/') %>" class="capsule-dock-brand font-serif" title="<%= siteTitle %>">
+        <%= siteTitle %>
       </a>
     </div>
 
@@ -75,7 +87,7 @@
           var isParentActive = item.isActive;
         %>
         <% if (!hasChildren) { %>
-          <a href="<%- url_for(item.url || '/') %>" class="capsule-dock-item <%= isParentActive ? 'active' : '' %>">
+          <a href="<%- url_for(item.url || '/') %>" class="capsule-dock-item <%= isParentActive ? 'active' : '' %>"<%- isParentActive ? ' aria-current="page"' : '' %>>
             <span><%= navLabel %></span>
             <% if (isParentActive) { %>
               <svg class="seihaku-wave-underline" width="34" height="7" viewBox="0 0 34 7" fill="none">
@@ -85,7 +97,7 @@
           </a>
         <% } else { %>
           <div class="capsule-dock-group" data-nav-group="<%= navLabel %>" id="capsule-nav-group-<%= idx %>">
-            <a href="<%- url_for(item.url || '#') %>" class="capsule-dock-item capsule-dock-group-btn <%= isParentActive ? 'active' : '' %>" aria-haspopup="true" aria-expanded="false">
+            <a href="<%- url_for(item.url || '#') %>" class="capsule-dock-item capsule-dock-group-btn <%= isParentActive ? 'active' : '' %>" aria-haspopup="true" aria-expanded="false" aria-controls="capsule-nav-menu-<%= idx %>"<%- isParentActive ? ' aria-current="page"' : '' %>>
               <span><%= navLabel %></span>
               <svg class="nav-chevron-icon" width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
               <% if (isParentActive) { %>
@@ -96,7 +108,7 @@
             </a>
 
             <!-- 二级折叠下拉浮岛 (Apple HIG 磨砂浮岛卡片) -->
-            <div class="capsule-dock-dropdown <%= item.children.length > 3 ? 'is-grid' : 'is-compact' %>" role="menu">
+            <div class="capsule-dock-dropdown <%= item.children.length > 3 ? 'is-grid' : 'is-compact' %>" id="capsule-nav-menu-<%= idx %>" role="menu" aria-label="<%= navLabel %>">
               <div class="capsule-dropdown-inner">
                 <% if (item.desc) { %>
                   <div class="dropdown-group-heading font-mono">
@@ -109,7 +121,7 @@
                     <%
                       var subLabel = resolveSubTitle(subItem.name);
                     %>
-                    <a href="<%- url_for(subItem.url) %>" class="dropdown-grid-card <%= subItem.isActive ? 'active' : '' %>" role="menuitem">
+                    <a href="<%- url_for(subItem.url) %>" class="dropdown-grid-card <%= subItem.isActive ? 'active' : '' %>" role="menuitem"<%- subItem.isActive ? ' aria-current="page"' : '' %>>
                       <div class="grid-card-icon">
                         <i class="<%= subItem.icon || 'fas fa-compass' %>"></i>
                       </div>
@@ -142,7 +154,7 @@
           </svg>
         </button>
       <% } %>
-      <button id="theme-toggle-btn" class="capsule-theme-toggle-btn" aria-label="<%= __('header.theme_toggle') %>" title="<%= __('header.theme_toggle') %>">
+      <button id="theme-toggle-btn" class="capsule-theme-toggle-btn" type="button" aria-label="<%= __('header.theme_toggle') %>" title="<%= __('header.theme_toggle') %>" aria-pressed="false">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
         </svg>

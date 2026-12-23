@@ -25,7 +25,7 @@
     timelineItems.push({
       type: "note",
       date: noteDate,
-      title: note.title || (note.content.length > 40 ? note.content.substring(0, 40) + "..." : note.content),
+      title: note.title || ((note.content || '').length > 40 ? (note.content || '').substring(0, 40) + "..." : (note.content || __('nav.notes'))),
       path: url_for('/notes'),
       tag: noteTag.includes("·") ? noteTag : (noteTag + " · " + __('nav.notes'))
     });
@@ -55,19 +55,21 @@
 %>
 
 <div class="seihaku-page-container">
-  
-  <div class="page-header-block">
-    <span class="page-eyebrow font-mono">TIMELINE / <%= __('nav.timeline') %></span>
-    <h1 class="page-title font-serif"><%= __('pages.timeline_title') %></h1>
-    <p class="page-subtitle"><%= __('pages.timeline_sub') %></p>
-  </div>
+  <%- partial('partial/page_masthead', {
+    title: __('pages.timeline_title'),
+    subtitle: __('pages.timeline_sub'),
+    eyebrow: 'TIMELINE / ' + __('nav.timeline'),
+    watermark: __('nav.timeline'),
+    meta: '<strong>' + timelineItems.length + '</strong> ' + __('hero.stats_posts')
+  }) %>
 
   <div class="timeline-stream-container">
     <% for (var key in grouped) { %>
       <% var group = grouped[key]; %>
-      <div class="timeline-year-group">
-        <div class="timeline-month-label font-mono">
-          <%= group.label %>
+      <div class="timeline-year-group seihaku-reveal" data-reveal>
+        <div class="timeline-month-label">
+          <span class="timeline-meridian-dot" aria-hidden="true"></span>
+          <span><%= group.label %></span>
         </div>
 
         <div class="timeline-items-group">
@@ -77,11 +79,12 @@
               var dayStr = day < 10 ? '0' + day : day;
             %>
             <div class="timeline-item-row">
-              <span class="timeline-day-num font-mono"><%= dayStr %></span>
+              <span class="timeline-node-dot" aria-hidden="true"></span>
+              <span class="timeline-day-num"><%= dayStr %></span>
               <a href="<%- item.path %>" class="timeline-item-title font-serif">
                 <%= item.title %>
               </a>
-              <span class="timeline-item-tag font-mono"><%= item.tag %></span>
+              <span class="timeline-item-tag"><%= item.tag %></span>
             </div>
           <% }); %>
         </div>
@@ -96,5 +99,4 @@
       </div>
     </div>
   <% } %>
-
 </div>

@@ -6,6 +6,8 @@
 function initSeihakuPortfolio() {
   const container = document.getElementById("portfolio-grid");
   if (!container) return;
+  const i18n = window.__SEIHAKU_I18N__ || {};
+  function t(key, fallback) { return i18n[key] || fallback || ''; }
 
   const username = container.dataset.ghUser;
   const source = container.dataset.source || "github";
@@ -26,8 +28,8 @@ function initSeihakuPortfolio() {
       container.innerHTML = `
         <div class="seihaku-empty-state" style="grid-column: 1 / -1;">
           <i class="fab fa-github seihaku-empty-state-icon"></i>
-          <p class="seihaku-empty-state-title">未配置 GitHub 用户名</p>
-          <p class="seihaku-empty-state-desc">请在主题 _config.yml 中设置 portfolio.github.username。</p>
+          <p class="seihaku-empty-state-title">${escapeHtml(t('portfolioNoUser', 'GitHub username is not configured'))}</p>
+          <p class="seihaku-empty-state-desc">${escapeHtml(t('portfolioNoUserDesc', 'Set portfolio.github.username in the theme config.'))}</p>
         </div>
       `;
     }
@@ -54,7 +56,7 @@ function initSeihakuPortfolio() {
           container.innerHTML = `
             <div class="seihaku-empty-state" style="grid-column: 1 / -1;">
               <i class="fas fa-cube seihaku-empty-state-icon"></i>
-              <p class="seihaku-empty-state-title">未找到公开开源项目</p>
+              <p class="seihaku-empty-state-title">${escapeHtml(t('portfolioNoRepos', 'No public repositories found'))}</p>
             </div>
           `;
         }
@@ -76,57 +78,58 @@ function initSeihakuPortfolio() {
 
       const selected = filtered.slice(0, limit);
 
+      const featuredFirst = container.dataset.featuredFirst !== "false";
+      if (featuredFirst && selected.length >= 2) {
+        container.classList.add("is-featured-layout");
+      }
+
       // 渲染卡片
       const cardsHtml = selected
-        .map((r) => {
+        .map((r, idx) => {
           const coverUrl = `https://opengraph.githubassets.com/1/${r.full_name}`;
           const language = r.language || "Open Source";
-          const desc = r.description || "暂无项目描述。于方寸留白处探索代码美学。";
+          const desc = r.description || t('portfolioNoDesc', 'No description provided.');
           const topics = Array.isArray(r.topics) && r.topics.length ? r.topics.slice(0, 4) : [language];
           const hasHomepage = r.homepage && r.homepage.trim().length > 0;
+          const isFeatured = featuredFirst && selected.length >= 2 && idx === 0;
 
-          const techTags = topics
-            .map(
-              (t) =>
-                `<span class="tech-tag-pill" style="font-size: 0.72rem; padding: 2px 7px;">${escapeHtml(t)}</span>`
-            )
-            .join("");
+          const techLine = topics.map((t) => escapeHtml(t)).join(" · ");
 
           const previewBtn = hasHomepage
             ? `
               <a href="${escapeHtml(r.homepage)}" class="portfolio-link-btn" target="_blank" rel="noopener noreferrer">
-                <span>在线预览</span>
-                <i class="fas fa-external-link-alt" style="font-size: 0.8em;"></i>
+                <span>${escapeHtml(t('liveDemo', 'Live Demo'))}</span>
+                <i class="fas fa-arrow-right" style="font-size: 0.78em;"></i>
               </a>
             `
             : "";
 
           return `
-            <div class="portfolio-card fade-in">
+            <article class="portfolio-card fade-in${isFeatured ? " is-featured" : ""}">
               <div class="portfolio-cover-frame">
-                <img src="${escapeHtml(coverUrl)}" alt="${escapeHtml(r.name)}" loading="lazy" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=700&q=80';">
+                <img src="${escapeHtml(coverUrl)}" alt="${escapeHtml(r.name)}" loading="lazy" onerror="this.closest('.portfolio-cover-frame').style.display='none';">
               </div>
               <div class="portfolio-content-body">
-                <span class="portfolio-badge-pill">${escapeHtml(language)}</span>
-                <h3 class="portfolio-item-title">${escapeHtml(r.name)}</h3>
+                <div class="portfolio-item-meta">${escapeHtml(language)}</div>
+                <h2 class="portfolio-item-title font-serif">${escapeHtml(r.name)}</h2>
                 <p class="portfolio-item-desc">${escapeHtml(desc)}</p>
 
-                <div class="tech-tag-group" style="margin-bottom: 16px;">
-                  ${techTags}
+                <div class="portfolio-tech-line">
+                  ${techLine}
                 </div>
 
                 <div class="portfolio-links-row">
                   ${previewBtn}
-                  <a href="${escapeHtml(r.html_url)}" class="portfolio-link-btn" style="color: var(--text-secondary); ${hasHomepage ? "margin-left: 12px;" : ""}" target="_blank" rel="noopener noreferrer">
+                  <a href="${escapeHtml(r.html_url)}" class="portfolio-link-btn is-secondary" target="_blank" rel="noopener noreferrer">
                     <i class="fab fa-github"></i>
-                    <span>源码仓库</span>
+                    <span>${escapeHtml(t('githubRepo', 'Source Code'))}</span>
                   </a>
-                  <span style="margin-left: auto; font-family: var(--font-mono); font-size: 0.74rem; color: var(--text-tertiary);">
+                  <span class="portfolio-metrics-text">
                     ⭐ ${r.stargazers_count} · 🍴 ${r.forks_count}
                   </span>
                 </div>
               </div>
-            </div>
+            </article>
           `;
         })
         .join("");
@@ -139,8 +142,8 @@ function initSeihakuPortfolio() {
       if (!hasStaticCards) {
         container.innerHTML = `
           <div style="grid-column: 1 / -1; text-align: center; padding: 48px; color: var(--text-tertiary);">
-            <p>GitHub 数据获取暂歇或受到速率限制，请稍候刷新。</p>
-            <a href="https://github.com/${encodeURIComponent(username)}" target="_blank" style="color: var(--color-accent); font-family: var(--font-mono); font-size: 0.85rem; margin-top: 8px; display: inline-block;">前往 GitHub @${escapeHtml(username)} 个人主页 →</a>
+            <p>${escapeHtml(t('portfolioFetchError', 'Unable to load GitHub data right now.'))}</p>
+            <a href="https://github.com/${encodeURIComponent(username)}" target="_blank" rel="noopener noreferrer" style="color: var(--color-accent); font-family: var(--font-mono); font-size: 0.85rem; margin-top: 8px; display: inline-block;">${escapeHtml(t('portfolioVisitGithub', 'Visit GitHub @%s').replace('%s', username))} →</a>
           </div>
         `;
       }

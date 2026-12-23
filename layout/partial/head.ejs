@@ -1,13 +1,34 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fefdfa">
 <meta http-equiv="X-UA-Compatible" content="ie=edge">
 
-<title><% if (page.title) { %><%= page.title %> · <% } %><%= config.title %><% if (theme.slogan && theme.slogan.primary && is_home()) { %> · <%= theme.slogan.primary %><% } %></title>
+<%
+  // 为 Hexo 自动生成的归档/分类/标签页补齐 <title>，避免仅有站点名
+  var seihakuPageTitle = page.title;
+  if (!seihakuPageTitle && page.category) seihakuPageTitle = page.category;
+  if (!seihakuPageTitle && page.tag) seihakuPageTitle = '#' + page.tag;
+  if (!seihakuPageTitle && (page.layout === 'archive' || (page.archive && !page.category && !page.tag))) {
+    seihakuPageTitle = __('pages.archive_title');
+    if (seihakuPageTitle === 'pages.archive_title') seihakuPageTitle = '';
+  }
+  var faviconRaw = (theme.author && theme.author.avatar) || '/images/avatar.svg';
+  if (!/^(https?:)?\/\//i.test(faviconRaw) && faviconRaw.charAt(0) !== '/') faviconRaw = '/' + faviconRaw;
+  var faviconExt = (faviconRaw.split('?')[0].match(/\.([a-z0-9]+)$/i) || [])[1];
+  var faviconType = faviconExt === 'svg' ? 'image/svg+xml'
+    : faviconExt === 'png' ? 'image/png'
+    : faviconExt === 'ico' ? 'image/x-icon'
+    : faviconExt === 'webp' ? 'image/webp'
+    : faviconExt === 'jpg' || faviconExt === 'jpeg' ? 'image/jpeg' : '';
+  var siteAuthor = (theme.author && theme.author.name) || config.author || config.title || '';
+%>
+<title><% if (seihakuPageTitle) { %><%= seihakuPageTitle %> · <% } %><%= config.title %><% if (theme.slogan && theme.slogan.primary && is_home()) { %> · <%= theme.slogan.primary %><% } %></title>
 
 <meta name="description" content="<%= strip_html(page.description || page.excerpt || config.description || (theme.slogan && theme.slogan.primary) || '').substring(0, 160) %>">
 <meta name="keywords" content="<%= page.keywords || ((page.tags && page.tags.length) ? page.tags.data.map(function(t){return t.name;}).join(',') : (config.keywords || '')) %>">
-<meta name="author" content="<%= config.author || (theme.author && theme.author.name) || '栖白' %>">
-<link rel="icon" type="image/svg+xml" href="<%- url_for((theme.author && theme.author.avatar) || '/images/avatar.svg') %>">
+<meta name="author" content="<%= siteAuthor %>">
+<link rel="icon"<% if (faviconType) { %> type="<%= faviconType %>"<% } %> href="<%- url_for(faviconRaw) %>">
 <% if (typeof full_url_for === 'function') { %>
   <link rel="canonical" href="<%- full_url_for(page.path) %>">
 <% } %>
@@ -27,23 +48,30 @@
   "url": typeof full_url_for === 'function' ? full_url_for(page.path) : config.url,
   "author": {
     "@type": "Person",
-    "name": config.author || (theme.author && theme.author.name) || "栖白"
+    "name": siteAuthor
   },
   "datePublished": page.date ? new Date(page.date).toISOString() : undefined,
   "dateModified": page.updated ? new Date(page.updated).toISOString() : (page.date ? new Date(page.date).toISOString() : undefined)
-}) %>
+}).replace(/</g, '\\u003c') %>
 </script>
 
 <!-- Anti-flash theme initialization (支持 URL 参数与 localStorage 缓存) -->
 <script>
   (function() {
+    document.documentElement.classList.add('seihaku-js');
     const urlParams = new URLSearchParams(window.location.search);
     const themeParam = urlParams.get('theme');
-    const saved = themeParam || localStorage.getItem('seihaku_theme_preference');
-    const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    const theme = saved || (systemDark ? 'dark' : 'light');
+    let saved = themeParam;
+    if (!saved) {
+      try { saved = localStorage.getItem('seihaku_theme_preference'); } catch (e) {}
+    }
+    const systemDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const theme = (saved === 'dark' || saved === 'light') ? saved : (systemDark ? 'dark' : 'light');
     document.documentElement.setAttribute('data-theme', theme);
+    document.documentElement.style.colorScheme = theme;
     document.documentElement.setAttribute('data-preset', '<%= (theme.style && theme.style.preset) || "sakura" %>');
+    var themeColorMeta = document.querySelector('meta[name="theme-color"]');
+    if (themeColorMeta) themeColorMeta.setAttribute('content', theme === 'dark' ? '#151413' : '#fefdfa');
   })();
 </script>
 
@@ -124,11 +152,19 @@
 <% } %>
 
 <!-- 自定义主强调色覆写 (Design Token Override) -->
-<% if (theme.style && theme.style.accent_color) { %>
+<% if (theme.style && theme.style.accent_color) {
+  var accentRaw = String(theme.style.accent_color).trim();
+  var accentHex = accentRaw.replace(/^#/, '');
+  if (accentHex.length === 3) accentHex = accentHex.charAt(0) + accentHex.charAt(0) + accentHex.charAt(1) + accentHex.charAt(1) + accentHex.charAt(2) + accentHex.charAt(2);
+  var accentRgb = /^[0-9a-fA-F]{6}$/.test(accentHex)
+    ? parseInt(accentHex.slice(0, 2), 16) + ', ' + parseInt(accentHex.slice(2, 4), 16) + ', ' + parseInt(accentHex.slice(4, 6), 16)
+    : '';
+%>
 <style>
   :root {
-    --color-accent: <%= theme.style.accent_color %> !important;
-    --accent: <%= theme.style.accent_color %> !important;
+    --color-accent: <%= accentRaw %> !important;
+    --accent: <%= accentRaw %> !important;
+    <% if (accentRgb) { %>--color-accent-rgb: <%= accentRgb %> !important;<% } %>
   }
 </style>
 <% } %>

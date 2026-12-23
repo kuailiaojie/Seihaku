@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1536" height="864" viewBox="0 0 1536 864" role="img" aria-label="Abstract quiet landscape">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f6efe4"/>
+      <stop offset="55%" stop-color="#eadccb"/>
+      <stop offset="100%" stop-color="#d8c3ae"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#d38b57" stop-opacity="0.55"/>
+      <stop offset="70%" stop-color="#d38b57" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#d38b57" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="far" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#8f7664" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#8f7664" stop-opacity="0.36"/>
+    </linearGradient>
+    <linearGradient id="mid" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#5c4a3e" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#5c4a3e" stop-opacity="0.58"/>
+    </linearGradient>
+    <linearGradient id="near" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#342a24" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#342a24" stop-opacity="0.9"/>
+    </linearGradient>
+    <linearGradient id="mist" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#fbf7f0" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#fbf7f0" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#fbf7f0" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="1536" height="864" fill="url(#sky)"/>
+  <circle cx="1120" cy="250" r="230" fill="url(#sun)"/>
+  <circle cx="1120" cy="250" r="74" fill="#f9f1e4" fill-opacity="0.82"/>
+  <circle cx="1120" cy="250" r="74" fill="none" stroke="#c98e63" stroke-opacity="0.32" stroke-width="2"/>
+  <path d="M0 560 C160 510 280 545 430 490 C570 438 660 520 800 540 C930 558 1030 486 1180 500 C1330 514 1450 458 1536 490 L1536 864 L0 864 Z" fill="url(#far)"/>
+  <rect x="100" y="505" width="1336" height="44" rx="22" fill="url(#mist)" opacity="0.7"/>
+  <path d="M0 650 C170 606 310 636 480 606 C640 578 760 640 930 664 C1090 686 1240 630 1400 626 C1480 624 1520 640 1536 634 L1536 864 L0 864 Z" fill="url(#mid)"/>
+  <rect x="300" y="606" width="1180" height="34" rx="17" fill="url(#mist)" opacity="0.5"/>
+  <path d="M0 864 L0 748 C140 726 250 748 390 782 C520 814 640 828 790 840 C940 852 1120 850 1280 838 C1380 830 1470 814 1536 796 L1536 864 Z" fill="url(#near)"/>
+  <g stroke="#4a3b31" stroke-opacity="0.38" stroke-width="2" stroke-linecap="round" fill="none">
+    <path d="M930 210 q10 -8 20 0 q10 -8 20 0"/>
+    <path d="M990 182 q8 -6 16 0 q8 -6 16 0"/>
+    <path d="M1048 224 q6 -4 12 0 q6 -4 12 0"/>
+  </g>
+</svg>

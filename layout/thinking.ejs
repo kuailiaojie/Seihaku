@@ -30,25 +30,26 @@
   var thinkingNotes = [];
   var allNotes = (site.data && site.data.notes) ? site.data.notes : [];
   allNotes.forEach(function(n) {
-    if (n.tag === "思考" || n.tag === "哲学" || n.tag === "Thinking" || n.tag === "思索" || (n.content && n.content.includes("思维"))) {
-      thinkingNotes.push(n);
+    var noteTag = n.tag || '';
+    var tagMatched = allowedTags.indexOf(noteTag) !== -1 || allowedCategories.indexOf(noteTag) !== -1;
+    var contentMatched = false;
+    if (!tagMatched && noteTag && noteTag.indexOf('·') !== -1) {
+      tagMatched = noteTag.split(/[·:：/]/).map(function(s) { return s.trim(); }).some(function(s) {
+        return allowedTags.indexOf(s) !== -1 || allowedCategories.indexOf(s) !== -1;
+      });
     }
+    if (tagMatched) thinkingNotes.push(n);
   });
 %>
 
-<section class="seihaku-archive-container thinking-page-container">
-  <header class="archive-header">
-    <span class="archive-eyebrow font-mono">ESSAYS / <%= __('nav.thinking') %></span>
-    <h1 class="archive-title font-serif">
-      <span><%= __('pages.thinking_title') %></span>
-      <span class="archive-count-badge font-mono">
-        <%= thinkingPosts.length %> <%= __('hero.stats_posts') %>
-      </span>
-    </h1>
-    <p class="archive-desc">
-      <%= page.description || __('pages.thinking_sub') %>
-    </p>
-  </header>
+<section class="seihaku-page-container thinking-page-container">
+  <%- partial('partial/page_masthead', {
+    title: __('pages.thinking_title'),
+    subtitle: page.description || __('pages.thinking_sub'),
+    eyebrow: 'ESSAYS / ' + __('nav.thinking'),
+    watermark: __('nav.thinking'),
+    meta: '<strong>' + thinkingPosts.length + '</strong> ' + __('hero.stats_posts')
+  }) %>
 
   <!-- 页面自定义 Markdown 导言 -->
   <% if (page.content && page.content.trim().length > 0) { %>
@@ -84,7 +85,7 @@
 
           <div class="thinking-card-footer">
             <a href="<%- url_for(post.path) %>" class="thinking-read-link">
-              <span><%= __('stream.minutes_read') %></span>
+              <span><%= __('post.read_more') %></span>
               <i class="fas fa-arrow-right"></i>
             </a>
           </div>

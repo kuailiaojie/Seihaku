@@ -20,29 +20,23 @@
          ========================================================================= -->
     
     <header class="docs-portal-header">
-      <div class="docs-hero-badge font-mono">
-        <span class="badge-dot"></span>
-        <i class="fas fa-books"></i>
-        <span>DOCUMENTATION CENTER · 知识专栏总览</span>
+      <div class="docs-portal-header-top">
+        <h1 class="docs-portal-title font-serif"><%= __('pages.docs_title') %></h1>
+        <div class="docs-portal-stats">
+          <span><strong><%= docData.projects.length %></strong> <%= __('pages.docs_columns') %></span>
+          <span aria-hidden="true">·</span>
+          <span><strong><%= totalChapters %></strong> <%= __('pages.docs_chapters') %></span>
+        </div>
       </div>
-      
-      <h1 class="docs-portal-title font-serif">文档中心</h1>
-      
-      <p class="docs-portal-desc">
-        汇集全站系统开发手册、架构设计指南与工程化规范。选择下方任意专栏进入阅读工作台，查阅完整分目录与正文细节。
-      </p>
 
-      <div class="docs-meta-pill-cluster font-mono">
-        <span class="meta-pill"><i class="fas fa-layer-group"></i> 共 <%= docData.projects.length %> 个独立文档专栏</span>
-        <span class="meta-pill"><i class="fas fa-file-alt"></i> 累计 <%= totalChapters %> 篇技术章节</span>
-        <span class="meta-pill"><i class="fas fa-search"></i> 即时全文与目录索引</span>
-        <span class="meta-pill"><i class="fas fa-mobile-alt"></i> 多端沉浸工作台</span>
-      </div>
+      <p class="docs-portal-desc">
+        <%= __('pages.docs_portal_desc') %>
+      </p>
 
       <!-- 快速文档过滤搜索 -->
       <div class="docs-portal-search-box">
         <i class="fas fa-search docs-filter-icon"></i>
-        <input type="text" id="docs-portal-filter" class="docs-filter-input font-mono" placeholder="过滤文档专栏名称、标签或目录内容...">
+        <input type="text" id="docs-portal-filter" class="docs-filter-input" placeholder="<%= __('pages.docs_filter_placeholder') %>">
       </div>
     </header>
 
@@ -58,7 +52,7 @@
               </div>
               <div class="doc-portal-meta">
                 <span class="doc-col-tag font-mono"><%= proj.tag %></span>
-                <span class="doc-portal-count font-mono"><%= proj.articles_count %> 个小节</span>
+                <span class="doc-portal-count font-mono"><%= proj.articles_count %> <%= __('pages.docs_sections') %></span>
               </div>
             </div>
 
@@ -74,7 +68,7 @@
             <div class="doc-portal-chapters-box">
               <div class="doc-chapters-header font-mono">
                 <i class="fas fa-list-ul"></i>
-                <span>分目录结构大纲：</span>
+                <span><%= __('pages.docs_outline_label') %></span>
               </div>
               <ul class="doc-chapters-list font-sans">
                 <% proj.chapters.forEach(function(chap, idx) { %>
@@ -95,7 +89,7 @@
             <% } %>
             
             <a href="<%- url_for(proj.url) %>" class="doc-portal-enter-btn font-mono">
-              <span>阅读完整文档与分目录</span>
+              <span><%= __('pages.docs_read_full') %></span>
               <i class="fas fa-arrow-right"></i>
             </a>
           </div>
@@ -118,10 +112,10 @@
     <div class="docs-workstation-top-nav font-mono">
       <a href="<%- url_for('/docs/') %>" class="docs-crumb-back-btn">
         <i class="fas fa-th-large"></i>
-        <span>返回文档主界面</span>
+        <span><%= __('pages.docs_back_home') %></span>
       </a>
       <span class="crumb-separator">/</span>
-      <span class="crumb-tag"><%= currentProject ? currentProject.tag : '文档' %></span>
+      <span class="crumb-tag"><%= currentProject ? currentProject.tag : __('pages.docs_default_tag') %></span>
       <span class="crumb-separator">/</span>
       <span class="crumb-current"><%= page.title || (currentProject && currentProject.title) %></span>
     </div>
@@ -131,28 +125,28 @@
       <div class="docs-hero-badge font-mono">
         <span class="badge-dot"></span>
         <i class="<%= currentProject ? currentProject.icon : 'fas fa-book' %>"></i>
-        <span><%= currentProject ? currentProject.tag : '专栏' %> · 官方手册</span>
+        <span><%= (currentProject ? currentProject.tag : __('pages.docs_default_column')) %> · <%= __('pages.docs_badge_suffix') %></span>
       </div>
       
       <h1 class="docs-hero-title font-serif"><%= page.title || (currentProject && currentProject.title) %></h1>
       
       <p class="docs-hero-desc">
-        <%= (currentProject && currentProject.desc) || page.description || '技术架构手册与设计规范。' %>
+        <%= (currentProject && currentProject.desc) || page.description || __('pages.docs_default_desc') %>
       </p>
 
       <div class="docs-meta-pill-cluster font-mono">
-        <span class="meta-pill"><i class="fas fa-list-ol"></i> 共 <%= (tocItems && tocItems.length) || (currentProject && currentProject.articles_count) || 1 %> 个章节</span>
+        <span class="meta-pill"><i class="fas fa-list-ol"></i> <%= __('pages.docs_chapters_count', ((tocItems && tocItems.length) || (currentProject && currentProject.articles_count) || 1)) %></span>
         <% if (currentProject && currentProject.updated_at) { %>
-          <span class="meta-pill"><i class="far fa-calendar-alt"></i> 更新于 <%= currentProject.updated_at %></span>
+          <span class="meta-pill"><i class="far fa-calendar-alt"></i> <%= __('pages.docs_updated_on', currentProject.updated_at) %></span>
         <% } %>
-        <span class="meta-pill"><i class="fas fa-stream"></i> 动态分目录索引</span>
+        <span class="meta-pill"><i class="fas fa-stream"></i> <%= __('pages.docs_dynamic_toc') %></span>
       </div>
 
       <!-- 移动端目录折叠唤起按钮 -->
       <div class="docs-mobile-bar">
         <button type="button" class="docs-mobile-btn font-mono" id="docs-mobile-toggle">
           <i class="fas fa-list-ul"></i>
-          <span>展开本篇章节分目录</span>
+          <span><%= __('pages.docs_expand_toc') %></span>
         </button>
       </div>
     </header>
@@ -169,18 +163,18 @@
             <div class="project-current-indicator">
               <i class="<%= currentProject ? currentProject.icon : 'fas fa-book' %>"></i>
               <div class="project-meta-box">
-                <span class="project-tag-pill font-mono"><%= currentProject ? currentProject.tag : '文档' %></span>
+                <span class="project-tag-pill font-mono"><%= currentProject ? currentProject.tag : __('pages.docs_default_tag') %></span>
                 <span class="project-name-text font-serif"><%= currentProject ? currentProject.title : page.title %></span>
               </div>
             </div>
             
             <div class="project-switch-control">
-              <label for="docs-project-selector" class="sr-only">切换文档：</label>
+              <label for="docs-project-selector" class="sr-only"><%= __('pages.docs_switch_label') %></label>
               <select id="docs-project-selector" class="docs-project-selector font-mono" onchange="if(this.value) window.location.href=this.value;">
-                <option value="" disabled>-- 切换其他文档 --</option>
+                <option value="" disabled><%= __('pages.docs_switch_placeholder') %></option>
                 <% docData.projects.forEach(function(proj) { %>
                   <option value="<%- url_for(proj.url) %>" <%= proj.is_current ? 'selected' : '' %>>
-                    <%= proj.title %> (<%= proj.articles_count %>章)
+                    <%= proj.title %> (<%= __('pages.docs_project_chapters', proj.articles_count) %>)
                   </option>
                 <% }); %>
               </select>
@@ -190,11 +184,11 @@
           <!-- 快速过滤搜索框 -->
           <div class="docs-filter-box">
             <i class="fas fa-search docs-filter-icon"></i>
-            <input type="text" id="docs-filter-input" class="docs-filter-input font-mono" placeholder="过滤本篇分目录...">
+            <input type="text" id="docs-filter-input" class="docs-filter-input font-mono" placeholder="<%= __('pages.docs_workstation_filter_placeholder') %>">
           </div>
 
           <!-- 动态生成的章节分目录树 (自动根据 Markdown 渲染产物提取，非硬编码) -->
-          <nav class="docs-nav-tree" aria-label="文档分目录">
+          <nav class="docs-nav-tree" aria-label="<%= __('pages.docs_nav_aria') %>">
             <% if (tocItems && tocItems.length > 0) { %>
               <%
                 var chunkSize = 6;
@@ -203,7 +197,9 @@
                   var groupItems = tocItems.slice(g * chunkSize, (g + 1) * chunkSize);
                   var startIdx = g * chunkSize + 1;
                   var endIdx = Math.min((g + 1) * chunkSize, tocItems.length);
-                  var groupLabel = totalGroups > 1 ? ('第 ' + String(startIdx).padStart(2, '0') + ' ~ ' + String(endIdx).padStart(2, '0') + ' 节') : '文档章节分目录';
+                  var groupLabel = totalGroups > 1
+                    ? __('pages.docs_group_range', String(startIdx).padStart(2, '0'), String(endIdx).padStart(2, '0'))
+                    : __('pages.docs_group_default');
               %>
                 <div class="docs-nav-group">
                   <div class="docs-group-title font-mono">
@@ -236,7 +232,7 @@
             <% } else { %>
               <div class="docs-nav-empty font-mono">
                 <i class="far fa-compass"></i>
-                <span>正文暂无 H2 章节锚点</span>
+                <span><%= __('pages.docs_no_headings') %></span>
               </div>
             <% } %>
           </nav>
@@ -257,7 +253,7 @@
         <div class="docs-rail-card">
           <h5 class="rail-title font-mono">
             <i class="fas fa-stream"></i>
-            <span>章节快速直达</span>
+            <span><%= __('pages.docs_quick_jump') %></span>
           </h5>
           <nav class="docs-rail-list">
             <% if (tocItems && tocItems.length > 0) { %>
@@ -270,7 +266,7 @@
           <div class="docs-rail-actions">
             <button type="button" class="rail-action-btn font-mono" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
               <i class="fas fa-arrow-up"></i>
-              <span>回到顶部</span>
+              <span><%= __('pages.docs_back_to_top') %></span>
             </button>
           </div>
         </div>

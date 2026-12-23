@@ -20,8 +20,8 @@ window.initSeihakuHitokoto = function () {
 
   if (!hitokotoText) return;
 
-  // 文学经典名句兜底库（杜绝任何站名或单一默认语句）
-  const POETIC_FALLBACKS = [
+  const siteLang = (document.documentElement.lang || 'zh').toLowerCase();
+  const zhFallbacks = [
     { text: "万物皆有裂痕，那是光照进来的地方。", from: "莱昂纳德·科恩" },
     { text: "山川是不卷收的文章，日月是不熄灭的见证。", from: "山河岁月" },
     { text: "流水不争先，争的是滔滔不绝。", from: "道德经" },
@@ -30,11 +30,27 @@ window.initSeihakuHitokoto = function () {
     { text: "草在结它的种子，风在摇它的叶子，我们站着，不说话，就十分美好。", from: "顾城" },
     { text: "风会吹灭蜡烛，却会助长山火。", from: "塔勒布" },
     { text: "生活是种律动，须有光有影，有左有右，有晴有雨。", from: "老舍" },
-    { text: "与其寻找风景，不如成为风景。", from: "席慕蓉" },
+    { text: "人生如逆旅，我亦是行人。", from: "苏轼" },
     { text: "时间是一条河，带我沉沦，但我即是那条河。", from: "博尔赫斯" },
     { text: "眼睛为她下着雨，心却为她打着伞，这就是爱情。", from: "泰戈尔" },
     { text: "你若盛开，清风自来；心若浮沉，浅笑安然。", from: "三毛" }
   ];
+  const enFallbacks = [
+    { text: "Simplicity is the ultimate sophistication.", from: "Leonardo da Vinci" },
+    { text: "The details are not the details. They make the design.", from: "Charles Eames" },
+    { text: "Writing is thinking on paper.", from: "William Zinsser" },
+    { text: "What we think, we become.", from: "Buddha" },
+    { text: "The quieter you become, the more you can hear.", from: "Ram Dass" },
+    { text: "One day or day one. You decide.", from: "Paulo Coelho" }
+  ];
+  const jaFallbacks = [
+    { text: "簡潔は究極の洗練である。", from: "レオナルド・ダ・ヴィンチ" },
+    { text: "書くことは考えること。", from: "ウィリアム・ジンサー" },
+    { text: "静けさの中にこそ、声が聴こえる。", from: "ラム・ダス" },
+    { text: "一日か、今日か。決めるのは自分だ。", from: "パウロ・コエーリョ" }
+  ];
+  const POETIC_FALLBACKS = siteLang.startsWith('zh') ? zhFallbacks : (siteLang.startsWith('ja') ? jaFallbacks : enFallbacks);
+  const useRemoteHitokoto = siteLang.startsWith('zh');
 
   let lastIdx = -1;
   const hitokotoCfg = (window.__SEIHAKU_FEATURES__ && window.__SEIHAKU_FEATURES__.hitokoto) || {};
@@ -64,6 +80,11 @@ window.initSeihakuHitokoto = function () {
 
   function fetchHitokoto(isManual = false) {
     if (__seihakuHitokotoFetching) return;
+    if (!useRemoteHitokoto) {
+      useFallback();
+      if (isManual) restartAutoRefresh();
+      return;
+    }
     __seihakuHitokotoFetching = true;
 
     if (hitokotoRefreshBtn) {

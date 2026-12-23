@@ -5,6 +5,7 @@
 .markdown-body {
   font-family: var(--font-serif);
   font-size: 1.05rem;
+  font-size-adjust: from-font;
   line-height: 1.95;
   color: var(--text-primary);
   letter-spacing: 0.025em;
@@ -25,6 +26,7 @@
   margin-top: 2.2em;
   margin-bottom: 0.8em;
   letter-spacing: 0.03em;
+  text-wrap: balance;
   position: relative;
 }
 
@@ -38,7 +40,8 @@
 .markdown-body p {
   margin-top: 0;
   margin-bottom: 1.8em;
-  text-align: justify;
+  text-align: start;
+  text-wrap: pretty;
 }
 
 /* 链接交互：手绘微动下划线 */
@@ -242,12 +245,14 @@
   -webkit-backdrop-filter: blur(24px);
   z-index: 99998;
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
-  transition: opacity 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: opacity 0.28s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.28s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .code-fullscreen-backdrop.is-active {
   opacity: 1;
+  visibility: visible;
   pointer-events: auto;
 }
 
@@ -536,10 +541,9 @@ pre.code-mac-enhanced.is-code-zoomed .code-scroll-wrapper code,
   overflow-wrap: anywhere !important;
 }
 .code-mac-btn.is-active {
-  color: var(--color-accent, #6366f1) !important;
-  background: rgba(99, 102, 241, 0.12) !important;
-  border-color: rgba(99, 102, 241, 0.3) !important;
-}
+  color: var(--color-accent) !important;
+  background: var(--accent-soft) !important;
+  border-color: var(--border-focus) !important;
 }
 
 /* 代码主体与排版 */
@@ -602,36 +606,55 @@ pre.code-mac-enhanced.is-code-zoomed .code-scroll-wrapper code,
   word-break: normal !important;
 }
 
-/* 优雅细微滚动条 (同时支持 code-scroll-wrapper 与 pre) */
-.code-scroll-wrapper::-webkit-scrollbar,
-.markdown-body figure.highlight .code::-webkit-scrollbar,
-.markdown-body figure.highlight td.code pre::-webkit-scrollbar,
-.markdown-body pre:not(figure.highlight pre)::-webkit-scrollbar,
-.markdown-body .table-wrapper::-webkit-scrollbar {
-  height: 6px;
-  width: 6px;
+/* 代码块与表格局部温润滚动条 (仅在不支持标准 scrollbar-color 的旧版 WebKit 引擎回退生效) */
+.code-scroll-wrapper,
+.markdown-body figure.highlight .code,
+.markdown-body figure.highlight td.code pre,
+.markdown-body pre:not(figure.highlight pre),
+.markdown-body .table-wrapper {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
 }
-.code-scroll-wrapper::-webkit-scrollbar-track,
-.markdown-body figure.highlight .code::-webkit-scrollbar-track,
-.markdown-body figure.highlight td.code pre::-webkit-scrollbar-track,
-.markdown-body pre:not(figure.highlight pre)::-webkit-scrollbar-track,
-.markdown-body .table-wrapper::-webkit-scrollbar-track {
-  background: transparent;
+.code-scroll-wrapper:focus-visible,
+.markdown-body pre:not(figure.highlight pre):focus-visible,
+.markdown-body .table-wrapper:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
 }
-.code-scroll-wrapper::-webkit-scrollbar-thumb,
-.markdown-body figure.highlight .code::-webkit-scrollbar-thumb,
-.markdown-body figure.highlight td.code pre::-webkit-scrollbar-thumb,
-.markdown-body pre:not(figure.highlight pre)::-webkit-scrollbar-thumb,
-.markdown-body .table-wrapper::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.16);
-  border-radius: 999px;
+.code-mac-enhanced.is-code-zoomed .code-scroll-wrapper {
+  overscroll-behavior: contain;
 }
-[data-theme="light"] .code-scroll-wrapper::-webkit-scrollbar-thumb,
-[data-theme="light"] .markdown-body figure.highlight .code::-webkit-scrollbar-thumb,
-[data-theme="light"] .markdown-body figure.highlight td.code pre::-webkit-scrollbar-thumb,
-[data-theme="light"] .markdown-body pre:not(figure.highlight pre)::-webkit-scrollbar-thumb,
-[data-theme="light"] .markdown-body .table-wrapper::-webkit-scrollbar-thumb {
-  background: rgba(0, 0, 0, 0.16);
+@supports not (scrollbar-color: auto) {
+  .code-scroll-wrapper::-webkit-scrollbar,
+  .markdown-body figure.highlight .code::-webkit-scrollbar,
+  .markdown-body figure.highlight td.code pre::-webkit-scrollbar,
+  .markdown-body pre:not(figure.highlight pre)::-webkit-scrollbar,
+  .markdown-body .table-wrapper::-webkit-scrollbar {
+    height: 6px;
+    width: 6px;
+  }
+  .code-scroll-wrapper::-webkit-scrollbar-track,
+  .markdown-body figure.highlight .code::-webkit-scrollbar-track,
+  .markdown-body figure.highlight td.code pre::-webkit-scrollbar-track,
+  .markdown-body pre:not(figure.highlight pre)::-webkit-scrollbar-track,
+  .markdown-body .table-wrapper::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
+  .code-scroll-wrapper::-webkit-scrollbar-thumb,
+  .markdown-body figure.highlight .code::-webkit-scrollbar-thumb,
+  .markdown-body figure.highlight td.code pre::-webkit-scrollbar-thumb,
+  .markdown-body pre:not(figure.highlight pre)::-webkit-scrollbar-thumb,
+  .markdown-body .table-wrapper::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 999px;
+  }
+  .code-scroll-wrapper::-webkit-scrollbar-thumb:hover,
+  .markdown-body figure.highlight .code::-webkit-scrollbar-thumb:hover,
+  .markdown-body figure.highlight td.code pre::-webkit-scrollbar-thumb:hover,
+  .markdown-body pre:not(figure.highlight pre)::-webkit-scrollbar-thumb:hover,
+  .markdown-body .table-wrapper::-webkit-scrollbar-thumb:hover {
+    background: var(--scrollbar-thumb-hover);
+  }
 }
 
 /* 独立 pre 样式 */
@@ -906,15 +929,22 @@ pre.code-mac-enhanced.is-code-zoomed .code-scroll-wrapper code,
   cursor: pointer;
   display: inline-grid;
   place-content: center;
-  margin: 0;
+  margin: 0 8px 0 0;
   vertical-align: middle;
   flex-shrink: 0;
-  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  accent-color: var(--color-accent);
+  transition: background-color 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.markdown-body input[type="checkbox"]:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
 }
 
 .markdown-body input[type="checkbox"]:checked {
-  background: var(--color-accent, #c2410c);
-  border-color: var(--color-accent, #c2410c);
+  background: var(--color-accent);
+  border-color: var(--color-accent);
 }
 
 .markdown-body input[type="checkbox"]:checked::before {
@@ -924,6 +954,13 @@ pre.code-mac-enhanced.is-code-zoomed .code-scroll-wrapper code,
   border-left: 1.8px solid #fff;
   border-bottom: 1.8px solid #fff;
   transform: rotate(-45deg) translate(0.5px, -0.5px);
+}
+
+@media (forced-colors: active) {
+  .markdown-body input[type="checkbox"] {
+    appearance: auto;
+    -webkit-appearance: auto;
+  }
 }
 
 /* ==============================================================================
@@ -1039,10 +1076,33 @@ pre.code-mac-enhanced.is-code-zoomed .code-scroll-wrapper code,
   font-style: normal;
   letter-spacing: 0.03em;
 }
-}
 
 .markdown-body img:hover {
   transform: scale(1.01);
+}
+
+/* 图片加载失败时的低调占位提示（文本由 JS 以 textContent 安全写入） */
+.markdown-img-fallback {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6em;
+  margin: 2.2em auto 0.8em;
+  padding: 2.4em 1.4em;
+  max-width: 100%;
+  border: 1px dashed var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--bg-surface) 70%, transparent);
+  color: var(--text-tertiary);
+  font-size: 0.86rem;
+  line-height: 1.6;
+  text-align: center;
+  text-wrap: pretty;
+}
+
+.markdown-img-fallback svg {
+  opacity: 0.55;
 }
 
 /* 分隔线 */
@@ -1053,11 +1113,7 @@ pre.code-mac-enhanced.is-code-zoomed .code-scroll-wrapper code,
   background: linear-gradient(to right, transparent, var(--border-subtle), transparent);
 }
 
-/* 任务清单列表 */
-.markdown-body input[type="checkbox"] {
-  margin-right: 8px;
-  accent-color: var(--color-accent);
-}
+/* 任务清单列表已在上方统一声明 */
 
 /* ==============================================================================
    移动端 Markdown 排版与阅读体验优化 (Mobile Markdown Optimization)
@@ -1284,13 +1340,16 @@ pre.code-mac-enhanced.is-code-zoomed .code-scroll-wrapper code,
   display: flex;
   align-items: center;
   justify-content: center;
+  overscroll-behavior: contain;
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
-  transition: opacity 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: opacity 0.28s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.28s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .seihaku-lightbox-backdrop.is-active {
   opacity: 1;
+  visibility: visible;
   pointer-events: auto;
 }
 
@@ -1309,12 +1368,17 @@ pre.code-mac-enhanced.is-code-zoomed .code-scroll-wrapper code,
   object-fit: contain;
   border-radius: var(--radius-lg);
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
-  transform: scale(0.95);
-  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.seihaku-lightbox-backdrop.is-active .lightbox-img {
-  transform: scale(1);
+@media (prefers-reduced-motion: no-preference) {
+  .lightbox-img {
+    transform: scale(0.95);
+    transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .seihaku-lightbox-backdrop.is-active .lightbox-img {
+    transform: scale(1);
+  }
 }
 
 .lightbox-caption {
@@ -1583,18 +1647,22 @@ pre.code-mac-enhanced.is-code-zoomed .code-scroll-wrapper code,
   background: var(--bg-surface-elevated, rgba(125, 125, 125, 0.05));
   border-bottom: 1px solid var(--border-subtle);
   overflow-x: auto;
+  scrollbar-width: none;
 }
 
 .seihaku-tab-btn {
-  padding: 6px 14px;
-  font-size: 0.82rem;
+  position: relative;
+  padding: 7px 14px;
+  font-size: 0.84rem;
   font-weight: 500;
   border: none;
   border-radius: var(--radius-md, 8px);
   background: transparent;
   color: var(--text-secondary);
   cursor: pointer;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  white-space: nowrap;
+  transition: color 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+              background-color 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .seihaku-tab-btn:hover {
@@ -1602,11 +1670,22 @@ pre.code-mac-enhanced.is-code-zoomed .code-scroll-wrapper code,
   background: rgba(125, 125, 125, 0.08);
 }
 
+.seihaku-tab-btn[aria-selected="true"],
 .seihaku-tab-btn.is-active {
-  color: var(--color-accent, #6366f1);
+  color: var(--color-accent);
   background: var(--bg-surface);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
   font-weight: 600;
+}
+
+.seihaku-tab-btn[aria-selected="true"]::after,
+.seihaku-tab-btn.is-active::after {
+  content: "";
+  position: absolute;
+  inset-inline: 10px;
+  inset-block-end: 0;
+  border-block-end: 2.5px solid currentColor;
+  border-radius: 2px;
+  pointer-events: none;
 }
 
 .seihaku-tab-pane {
@@ -1614,9 +1693,20 @@ pre.code-mac-enhanced.is-code-zoomed .code-scroll-wrapper code,
   padding: 18px 20px;
 }
 
-.seihaku-tab-pane.is-active {
+.seihaku-tab-pane[hidden] {
+  display: none;
+}
+
+.seihaku-tab-pane.is-active,
+.seihaku-tab-pane:not([hidden]) {
   display: block;
-  animation: fadeIn 0.25s ease-out;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .seihaku-tab-pane.is-active,
+  .seihaku-tab-pane:not([hidden]) {
+    animation: fadeIn 0.2s ease-out;
+  }
 }
 
 .seihaku-tab-pane > :first-child {
@@ -1656,13 +1746,41 @@ details.seihaku-folding summary::-webkit-details-marker {
 }
 
 details.seihaku-folding .folding-arrow svg {
-  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
   color: var(--text-tertiary);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  details.seihaku-folding .folding-arrow svg {
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  }
 }
 
 details.seihaku-folding[open] .folding-arrow svg {
   transform: rotate(90deg);
   color: var(--color-accent);
+}
+
+@supports (interpolate-size: allow-keywords) {
+  @media (prefers-reduced-motion: no-preference) {
+    details.seihaku-folding {
+      interpolate-size: allow-keywords;
+    }
+
+    details.seihaku-folding::details-content {
+      block-size: 0;
+      overflow: hidden;
+      opacity: 0;
+      transition: block-size 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+                  opacity 0.22s ease,
+                  content-visibility 0.3s;
+      transition-behavior: allow-discrete;
+    }
+
+    details.seihaku-folding[open]::details-content {
+      block-size: auto;
+      opacity: 1;
+    }
+  }
 }
 
 details.seihaku-folding .folding-content {

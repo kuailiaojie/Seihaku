@@ -1,8 +1,4 @@
 <%
-  // 数据优先级：
-  // 1. 优先读取从友邻 RSS 订阅源实时抓取聚合的 friendcircle_rss.json
-  // 2. 其次读取本地手动配置的 source/_data/friendcircle.yml
-  // 3. 再次读取主题配置文件中的 theme.friendcircle.list 或 theme.friendcircle.sources
   var fcList = [];
   if (site.data && site.data.friendcircle_rss && site.data.friendcircle_rss.length > 0) {
     fcList = site.data.friendcircle_rss;
@@ -14,31 +10,19 @@
 
   var fcCfg = theme.friendcircle || {};
   var sourceCount = (fcCfg.sources && fcCfg.sources.length) || 0;
+  var metaParts = [];
+  if (fcList && fcList.length > 0) metaParts.push('<strong>' + fcList.length + '</strong> ' + __('hero.stats_posts'));
+  if (sourceCount > 0) metaParts.push('<strong>' + sourceCount + '</strong> RSS');
 %>
 
 <div class="seihaku-page-container">
-  
-  <div class="page-header-block">
-    <span class="page-eyebrow font-mono">FEED / <%= __('nav.friendcircle') %></span>
-    <h1 class="page-title font-serif"><%= __('pages.friendcircle_title') %></h1>
-    <p class="page-subtitle"><%= __('pages.friendcircle_sub') %></p>
-
-    <!-- 友邻 RSS 实时聚合状态标识 -->
-    <div class="friendcircle-status-pill-bar" style="margin-top: 14px; display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap;">
-      <span class="bangumi-bili-badge" style="font-size: 0.78rem; padding: 4px 12px; border-radius: 999px; background: var(--bg-surface-elevated); border: 1px solid var(--border-subtle); color: var(--text-secondary); display: inline-flex; align-items: center; gap: 6px;">
-        <i class="fas fa-rss" style="color: #f97316;"></i>
-        <span><%= __('pages.friendcircle_sync_badge', '友邻 RSS 实时动态聚合') %></span>
-        <% if (fcList && fcList.length > 0) { %>
-          <span style="background: var(--color-accent-subtle); color: var(--color-accent); padding: 1px 7px; border-radius: 10px; font-weight: 600; font-family: var(--font-mono); font-size: 0.72rem;"><%= fcList.length %> 篇</span>
-        <% } %>
-      </span>
-      <% if (fcCfg.sources && fcCfg.sources.length > 0) { %>
-        <span style="font-size: 0.75rem; color: var(--text-tertiary); font-family: var(--font-mono);">
-          已订阅 <%= fcCfg.sources.length %> 个友邻源
-        </span>
-      <% } %>
-    </div>
-  </div>
+  <%- partial('partial/page_masthead', {
+    title: __('pages.friendcircle_title'),
+    subtitle: __('pages.friendcircle_sub'),
+    eyebrow: 'FEED / ' + __('nav.friendcircle'),
+    watermark: __('nav.friendcircle'),
+    meta: metaParts.join(' · ')
+  }) %>
 
   <!-- 页面用户自定义导言 -->
   <% if (page.content && page.content.trim().length > 0) { %>
@@ -52,21 +36,21 @@
   <div class="friendcircle-feed" id="friendcircle-feed">
     <% if (fcList && fcList.length > 0) { %>
       <% fcList.forEach(function(item) { %>
-        <article class="friendcircle-item">
+        <article class="friendcircle-item seihaku-reveal" data-reveal>
           <div class="fc-author-bar">
-            <img src="<%- item.avatar || '/images/avatar.svg' %>" alt="<%= item.author || item.site_name %>" class="fc-author-avatar" onerror="this.src='/images/avatar.svg'">
+            <img src="<%- item.avatar || url_for('/images/avatar.svg') %>" alt="<%= item.author || item.site_name %>" class="fc-author-avatar" onerror="this.onerror=null;this.src='<%= url_for('/images/avatar.svg') %>'">
             <span class="fc-author-name"><%= item.author || item.site_name %></span>
             <% if (item.site_name && item.site_name !== item.author) { %>
-              <span style="font-size: 0.78rem; color: var(--text-tertiary);">· <%= item.site_name %></span>
+              <span class="fc-site-name">· <%= item.site_name %></span>
             <% } %>
             <time class="fc-post-time"><%= item.time %></time>
           </div>
 
-          <h3 class="fc-article-title">
+          <h2 class="fc-article-title font-serif">
             <a href="<%- item.url %>" target="_blank" rel="noopener noreferrer">
               <%= item.title %>
             </a>
-          </h3>
+          </h2>
 
           <% if (item.snippet) { %>
             <p class="fc-article-snippet">
@@ -78,12 +62,11 @@
     <% } else { %>
       <div class="seihaku-empty-state" style="max-width: 680px; margin: 0 auto;">
         <i class="fas fa-rss seihaku-empty-state-icon"></i>
-        <h4 class="seihaku-empty-state-title"><%= __('pages.friendcircle_empty') %></h4>
+        <h3 class="seihaku-empty-state-title"><%= __('pages.friendcircle_empty') %></h3>
         <p class="seihaku-empty-state-desc">
-          只需在博客配置文件 <code>_config.seihaku.yml</code> 的 <code>friendcircle.sources</code> 中配置友邻的 RSS / Atom 订阅地址，或者在友链配置中添加 <code>rss</code> 字段，构建时系统将自动实时抓取友邻最新文章。
+          <%= __('pages.friendcircle_empty_desc') %>
         </p>
       </div>
     <% } %>
   </div>
-
 </div>

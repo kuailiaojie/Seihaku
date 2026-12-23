@@ -114,8 +114,9 @@
   border-radius: 24px 24px 0 0;
   box-shadow: 0 -12px 48px rgba(0, 0, 0, 0.28);
   transform: translateY(100%);
-  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-  display: flex;
+  visibility: hidden;
+  pointer-events: none;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.35s cubic-bezier(0.16, 1, 0.3, 1);
   flex-direction: column;
   overflow: hidden;
   padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
@@ -127,6 +128,8 @@
 
 .mobile-more-sheet.is-open {
   transform: translateY(0);
+  visibility: visible;
+  pointer-events: auto;
 }
 
 .mobile-sheet-handle-bar {
@@ -186,8 +189,10 @@
 }
 
 .mobile-sheet-close-btn {
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  min-height: 36px;
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -198,14 +203,46 @@
   cursor: pointer;
 }
 
+@media (pointer: coarse) {
+  .mobile-sheet-close-btn {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
 .mobile-sheet-body {
   flex: 1;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
   -webkit-overflow-scrolling: touch;
   padding: 16px 18px 28px 18px;
   display: flex;
   flex-direction: column;
   gap: 16px;
+}
+
+/* 移动端全站抽屉快捷直达独立顶层导航 */
+.mobile-quick-nav-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mobile-quick-nav-heading {
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  color: var(--text-tertiary);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  text-transform: uppercase;
+  padding: 0 4px;
+}
+
+.mobile-sheet-grid.is-quick-grid .mobile-sheet-item-card {
+  padding: 8px 10px;
 }
 
 /* 移动端全站抽屉手风琴折叠交互 (Mobile Accordion Section) */
@@ -284,7 +321,13 @@
 }
 
 .accordion-chevron-icon {
-  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), color 0.2s ease;
+  color: var(--text-tertiary);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .accordion-chevron-icon {
+    transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), color 0.2s ease;
+  }
 }
 
 .mobile-accordion-section.is-expanded .accordion-chevron-icon {
@@ -296,17 +339,39 @@
   max-height: 0;
   overflow: hidden;
   opacity: 0;
-  transform: translateY(-4px);
-  transition: max-height 0.32s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.24s ease, transform 0.24s ease;
   pointer-events: none;
 }
 
 .mobile-accordion-section.is-expanded .mobile-accordion-body {
   max-height: 1000px;
   opacity: 1;
-  transform: translateY(0);
   pointer-events: auto;
   padding: 4px 14px 14px 14px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mobile-accordion-body {
+    transform: translateY(-4px);
+    transition: max-height 0.32s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.24s ease, transform 0.24s ease;
+  }
+
+  .mobile-accordion-section.is-expanded .mobile-accordion-body {
+    transform: translateY(0);
+  }
+
+  @supports (interpolate-size: allow-keywords) {
+    .mobile-accordion-body {
+      interpolate-size: allow-keywords;
+      max-height: none;
+      block-size: 0;
+      transition: block-size 0.32s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.24s ease, transform 0.24s ease;
+    }
+
+    .mobile-accordion-section.is-expanded .mobile-accordion-body {
+      max-height: none;
+      block-size: auto;
+    }
+  }
 }
 
 .mobile-sheet-section-title {

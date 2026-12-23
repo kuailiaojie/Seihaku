@@ -1,7 +1,6 @@
 # ==============================================================================
 # 🍃 栖白 (Theme Seihaku) - 主题全局配置文件
-# 标语：浮生偷闲，以白为度。落樱成诗，微澜生辉。
-# 理念：于方寸留白处，栖息万物微光。
+# 默认值为通用示例，请复制到站点根目录 _config.seihaku.yml 后按需修改。
 # ==============================================================================
 
 # ==============================================================================
@@ -10,25 +9,24 @@
 
 # 1.1 站点作者与个性签名 (Author & Profile)
 author:
-  name: "栖白"
-  title: "独立思考者 · 创作者"
+  name: ""                          # 作者名（留空则使用站点 _config.yml 的 author；也可在此覆盖）
+  title: "Writer & Creator"         # 作者头衔 / 身份（关于页与社交展示）
   avatar: "/images/avatar.svg"       # 头像路径（支持本地相对路径或外部 URL）
-  description: "A product-minded engineer building tranquil interfaces and autonomous systems."
+  description: "A calm personal blog for essays, notes and ideas."
 
 slogan:
-  primary: "浮生偷闲，以白为度。落樱成诗，微澜生辉。"
-  sub: "A PRODUCT-MINDED ENGINEER BUILDING TRANQUIL INTERFACES AND AUTONOMOUS SYSTEMS."
+  primary: "Write quietly. Think deeply." # 站点主标语（留空则不显示）
+  sub: "Essays, notes and small experiments." # 副标语（留空则不显示）
 
 # 1.2 视觉色彩与设计风格预设 (Design Tokens & Color Presets)
 style:
-  accent_color: ""                  # 主题色（留空使用落樱默认绯红 #e11d48；亦可自定义如 "#10b981", "#6366f1", "#0284c7"）
-  preset: "sakura"                  # 色彩预设: sakura (落樱绯红) | bamboo (竹青翠绿) | indigo (黛蓝水墨) | charcoal (素炭宣纸)
+  accent_color: ""                  # 自定义主题色（留空使用下方预设；可填如 "#10b981"、"#6366f1"、"#0284c7"）
+  preset: "sakura"                  # 色彩预设: sakura (暖杏落樱) | bamboo (竹青翠绿) | indigo (黛蓝水墨) | charcoal (素炭宣纸)
 
-# 1.3 顶栏灵动胶囊状态岛 (Header Dynamic Island Capsule)
-island:
-  enable: true                      # 是否开启顶栏灵动胶囊
-  status_text: "✦ Building Tranquil Spaces"
-  quote: "留白不是空无一物，而是让风穿过文字的间隙。"
+# 1.3 顶栏灵动胶囊状态岛与全屏首屏联动 (Header Dynamic Island & Hero Chrome)
+header:
+  hero_transparent: true            # 首页全屏首屏顶部未滚动时使用通透无边框玻璃态，向下滚动后自动凝结为磨砂胶囊
+  cinema_hide_on_hero: false        # 影院级沉浸模式：开启后在首页首屏顶部未滚动时隐藏顶栏，滚动后优雅浮现
 
 # 1.4 全局导航菜单与多级下拉 Dock (Navigation Menu & Hierarchical Dropdown Dock)
 # 准则：少即是多，一级保持精炼（4 个核心入口），次级内容通过二级折叠下拉收纳
@@ -98,10 +96,10 @@ menu:
     icon: "far fa-user"
     desc: "名片履历 · 友邻聚落"
     children:
-      - name: "关于栖白"
+      - name: "关于本站"
         url: "/about"
         icon: "far fa-user"
-        desc: "独立思考者 · 创作者"
+        desc: "了解作者与本站"
       - name: "友邻聚落"
         url: "/friends"
         icon: "far fa-handshake"
@@ -118,9 +116,9 @@ menu:
 # 1.5 静谧多栏页脚与建站运行统计 (Footer & Running Days)
 footer:
   since: 2024                       # 建站起步年份
-  start_date: "2024-03-15"          # 精确建站起算日期 (YYYY-MM-DD)，自动计算全站真实运行天数
+  start_date: ""                    # 精确建站起算日期 (YYYY-MM-DD)；留空则按 since 年份自动计算运行天数
   custom_days: ""                   # 直接指定静态运行天数（若设置则优先直接显示该天数，如 520；留空则按日期自动计算）
-  custom_text: "于方寸留白处，栖息万物微光。"
+  custom_text: ""                   # 页脚自定义标语（留空则复用 slogan.primary）
   icp: ""                           # 网站 ICP 备案号（如不需要留空即可）
   columns:
     - title: "NAVIGATION / 巡礼"
@@ -168,43 +166,45 @@ footer:
 # 模块二：首页核心展示流 (Home Showcase & Streams)
 # ==============================================================================
 
-# 2.1 首页巨幕展示 (Hero Showcase)
+# 2.1 首页巨幕展示 (Hero Showcase · 2.5D Full-Screen Parallax)
 hero:
   enable: true
-  greeting: "Hi, I'm"               # 问候语
-  wave_emoji: "👋"
-  h1_prefix: "I orchestrate"
-  h1_italic: "ideas"
-  h1_suffix: "into products with"
-  twinkle_icon: "✦"
-  # 打字机轮播胶囊词汇（在首屏代码胶囊中循环打字呈现）
-  badge_words:
-    - "AI Agents"
-    - "Crafted Code"
-    - "Tranquil Spaces"
-    - "Apple HIG"
-    - "Fluid Systems"
-  badge_speed: 90                   # 打字速度 (ms)
-  badge_delay: 2400                 # 词组停顿时间 (ms)
-  quote: "留白不是空无一物，而是让风穿过文字的间隙，带去回响与呼吸。"
+  fullscreen: true                  # 是否开启 100dvh 全屏沉浸式首屏 (从 y=0 贯通整个第一屏)
+  layout: "editorial"               # 首屏构图模式: editorial (非对称艺术排版) | centered (居中影院标题) | split (经典双栏)
+  watermark: ""                     # Z 轴夹层巨型水墨落款水印（留空则自动使用作者名）
+  watermark_opacity: 0.085          # 夹层水印不透明度 (建议 0.04 ~ 0.16)
+  parallax: true                    # 是否开启多平面 2.5D 鼠标与滚动视差引擎
+  parallax_intensity: 1.0           # 视差位移强度倍率 (0.5 ~ 1.5)
+  show_portrait: true               # 是否展示雕塑感环绕印章头像框
+  scroll_cue: true                  # 全屏首屏底部是否展示极简水墨垂线轻触引导
+  # 首屏主标题 (留空则使用当前语言的内置默认文案，可在下方填写任意不含引号的文本)
+  h1_prefix: ""                    # 例: "I write about"
+  h1_italic: ""                    # 例: "ideas"
+  h1_suffix: ""                    # 例: "and craft"
+  # 首屏主标题末尾循环轮换的动态词汇（留空使用当前语言默认词集）
+  badge_words: []
+  badge_delay: 2400                 # 词汇轮换停顿时间 (ms，建议 1500 ~ 5000)
+  quote: ""                         # 首屏引言（留空则复用 slogan.primary）
+  orbital_text: ""                  # 环绕头像的装饰文字（留空使用当前语言默认短语）
+  show_orbital: true                # 是否显示环绕头像的装饰文字
+  seal_text: ""                     # 头像旁的竖排印章文字（留空不显示，建议 2~4 个字符）
   show_stats: true                  # 是否展示「X 篇 · X 万字 · X 天」全站统计数据
-  # 社交媒体图标入口
-  social:
-    - name: "GitHub"
-      icon: "fab fa-github"
-      link: "https://github.com"
-    - name: "X (Twitter)"
-      icon: "fab fa-x-twitter"
-      link: "https://x.com"
-    - name: "Bilibili"
-      icon: "fab fa-bilibili"
-      link: "https://bilibili.com"
-    - name: "RSS Feed"
-      icon: "fas fa-rss"
-      link: "/atom.xml"
-    - name: "Email"
-      icon: "fas fa-envelope"
-      link: "mailto:hello@example.com"
+  # 可选自定义视差图层（默认全部留空：开箱即用内置内联 SVG 水墨远景，无需任何图片素材）
+  # 若希望替换为专属插画：将图片放入站点 source/images/ 下并填写站内路径（如 /images/hero-scene.webp）
+  # 推荐尺寸 2560×1440 (16:9) 的 WebP/PNG；near 图层建议为透明底 PNG/WebP，视觉重心位于右上角
+  # 详细生成方法与提示词指南请参阅 README 的「自定义首屏图层」章节
+  layers:
+    scene: ""                       # 底层远景大图（不透明 16:9 插画，推荐 WebP，≤ 300 KB）
+    near: ""                        # 前景近景图层（透明底 PNG/WebP，可留空）
+    dark_invert: true               # 深色模式下是否对 scene 图层自动反色适配（自备深色插画可设为 false）
+  # 社交媒体图标入口（默认留空；按需取消注释并填写自己的链接）
+  social: []
+  #  - name: "GitHub"
+  #    icon: "fab fa-github"
+  #    link: "https://github.com/your-name"
+  #  - name: "RSS Feed"
+  #    icon: "fas fa-rss"
+  #    link: "/atom.xml"
 
 # 2.2 一言诗韵长廊配置 (Hitokoto Strip)
 hitokoto:
@@ -228,7 +228,9 @@ stream:
 
 # 3.1 文章详情页基础配置 (Post Detail Settings)
 post:
-  default_cover: "https://images.unsplash.com/photo-1518495973542-4542c06a5843?auto=format&fit=crop&w=1200&q=80"
+  default_cover: ""                 # 文章/相关推荐的兜底封面（留空则不显示默认图，推荐使用每篇文章自己的 cover）
+  cover_parallax: true              # 文章头图开启轻柔滚动视差与呼吸景深
+  drop_cap: false                   # 正文首段首字下沉（适合散文、随笔与长篇叙事）
   word_count: true                  # 显示字数
   read_time: true                   # 显示预估阅读时长
   show_toc: true                    # 显示右侧悬浮随动目录 (TOC)
@@ -244,6 +246,7 @@ post:
     enable: true                    # 原创版权声明卡片
     license: "署名-非商业性使用-相同方式共享 4.0 国际 (CC BY-NC-SA 4.0)"
     license_url: "https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh"
+    copy_attribution: false         # 选中长文本复制时是否自动追加作者与出处（默认关闭，避免打扰普通读者）
   prev_next: true                   # 上下篇导航卡片
   related_posts:
     enable: true                    # 智能相关文章推荐
@@ -254,15 +257,15 @@ post:
 
 # 3.2 AI 智能摘要系统 (AI Summary Engine)
 ai_summary:
-  enable: true
-  model_label: "Gemini 1.5 Pro"     # 前端展示的 AI 模型标签
+  enable: false                   # 默认关闭；开启后文章/手记展示摘要卡片（可配合外部安全代理实时刷新）
+  model_label: "AI"                # 前端展示的 AI 模型标签
   provider: "gemini"                # gemini | openai | deepseek | custom
   api_key: ""                       # 外部 AI API Key（支持前端代理或直接接入）
   api_url: ""                       # 外部 API 请求端点（留空使用默认官方端点）
   model: "gemini-1.5-flash"
   auto_generate: false              # 无本地摘要时是否自动请求外部 API
   allow_refresh: true               # 是否允许读者点击“外部 AI 智析”按钮实时调用 API 生成摘要
-  prompt: "你是一位兼具理性深度与东方文字温度的思想博主。请用通顺优雅的2-3句话总结以下长篇文稿的核心洞察与精髓，保留余白韵味："
+  prompt: "请用简练、准确的 2-3 句话总结以下文稿的核心观点："
 
 # 3.3 智能链接预览卡片解析 (Link Preview Cards)
 link_card:
@@ -277,6 +280,12 @@ link_card:
 # 模块四：特色独立页面配置 (Special Pages Configuration)
 # 提示：默认提供干净配置项，内容列表默认保持为空，开箱即可直接使用各专栏页面！
 # ==============================================================================
+
+# 4.0 通用专栏页面美学预设 (Unified Page Masthead & Gallery Aesthetics)
+pages:
+  masthead_style: "editorial"       # 专栏页头构图风格: editorial (建筑感编辑页头) | centered (经典居中) | minimal (极简纯排印)
+  masthead_watermark: true          # 是否在专栏页头展示柔和大型衬线艺术水印
+  show_eyebrow: false               # 是否显示页头上方的英文大写眉题标签（关闭更契合极简无噪设计规范）
 
 # 4.1 微语手记 (/notes)
 notes:
@@ -307,12 +316,12 @@ friends:
   list: []                          # 友链列表，默认无内容。在 source/_data/friends.yml 或 links.yml 中维护，亦可在此直接配置
   # 配置示例：
   # list:
-  #   - name: "余白居"
-  #     link: "https://example.com/yohaku"
-  #     avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80"
-  #     desc: "于空灵处见精神，写意代码与诗篇。"
-  #     tag: "设计 / 诗意"
-  #     rss: "https://example.com/yohaku/atom.xml"
+  #   - name: "Example Friend"
+  #     link: "https://example.com/friend"
+  #     avatar: "https://example.com/avatar.png"
+  #     desc: "记录代码、设计与日常思考的个人博客。"
+  #     tag: "设计 / 技术"
+  #     rss: "https://example.com/friend/atom.xml"
 
 # 4.4 友邻朋友圈 (/friendcircle - 自动从友邻 RSS 实时获取最新文章)
 friendcircle:
@@ -325,22 +334,23 @@ friendcircle:
   sources: []                       # 友邻 RSS 订阅源列表，默认无内容，填入友邻 RSS 即可自动抓取
   # 配置示例（填入友邻订阅源即可自动实时抓取）：
   # sources:
-  #   - name: "余白居"
-  #     author: "余白"
-  #     avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80"
-  #     rss: "https://example.com/yohaku/atom.xml"
-  #     url: "https://example.com/yohaku"
-  #   - name: "落樱书舍"
-  #     author: "小樱"
-  #     avatar: "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=200&q=80"
-  #     rss: "https://example.com/sakura/feed.xml"
-  #     url: "https://example.com/sakura"
+  #   - name: "Example Friend"
+  #     author: "Example Author"
+  #     avatar: "https://example.com/avatar.png"
+  #     rss: "https://example.com/friend/atom.xml"
+  #     url: "https://example.com/friend"
+  #   - name: "Another Blog"
+  #     author: "Another Author"
+  #     avatar: "https://example.com/avatar-2.png"
+  #     rss: "https://example.com/another-blog/feed.xml"
+  #     url: "https://example.com/another-blog"
 
 # 4.5 精选项目展厅 (/portfolio)
 portfolio:
   enable: true
   title: "精选项目与造物展厅"
   subtitle: "心之所向，素履以往。将想法、代码与设计打磨成独立作品与系统。"
+  featured_first: true              # 首项作品以双栏跨幅精选展位突出呈现
   source: "local"                   # 数据源: local (本地配置或 source/_data/portfolio.yml) | github (GitHub API 自动同步) | both (两者融合)
   list: []                          # 本地项目列表，默认无内容
   github:
@@ -364,6 +374,7 @@ photos:
   enable: true
   title: "光影画廊"
   subtitle: "定格天地苍茫与微小刹那。以快门雕刻时间，以留白容纳无垠。"
+  layout: "masonry"                 # 画廊排版: masonry (瀑布流) | grid (等比展览网格)
   list: []                          # 光影相片列表，默认无内容。可在 source/_data/photos.yml 中维护，亦可在此直接配置
 
 # 4.8 Steam 游戏宇宙 (/steam)
@@ -383,8 +394,8 @@ equipments:
 # 4.10 关于页面 (/about)
 about:
   enable: true
-  title: "关于栖白"
-  subtitle: "于方寸留白处，栖息万物微光。"
+  title: "关于本站"
+  subtitle: "了解作者与这个空间的故事。"
 
 # 4.11 访客留言板 (/guestbook)
 guestbook:
@@ -449,7 +460,7 @@ comment:
 # 6.2 站点访问统计与可观测性分析 (Web Analytics & Observability)
 analytics:
   busuanzi:
-    enable: true                    # 不蒜子极简访问量/访客统计 (PV/UV)
+    enable: false                   # 不蒜子极简访问量/访客统计 (PV/UV)；默认关闭，按需开启
   umami:
     enable: false                   # Umami 轻量统计
     website_id: ""
@@ -470,7 +481,7 @@ analytics:
 features:
   # 静谧禅意预加载遮罩（同一会话内仅首次进入展示，站内跳转零阻滞）
   preloader:
-    enable: true
+    enable: false                   # 默认关闭，避免首次访问被遮罩阻塞；如需禅意开屏可设为 true
 
   # 全站即时检索面板 (⌘K / Ctrl+K 快捷唤起)
   search:
@@ -480,7 +491,7 @@ features:
   # 微风避让落樱轻粒子
   petal_breeze:
     enable: true
-    petal_count: 14                 # 粒子数量（12-16片为宜，极轻量，余白感更强）
+    petal_count: 10                 # 粒子数量（8-14 片为宜，轻量克制）
     mouse_repel: true               # 光标微风避让排斥动效
 
   # 和风丝缕微纹理（高雅宣纸经纬线，为纯色背景增添呼吸感）
@@ -525,6 +536,13 @@ features:
   # 无刷新丝滑页面流转 (PJAX)
   pjax:
     enable: true
+
+  # 全站内容区块滚动渐入动效 (尊重系统 prefers-reduced-motion)
+  scroll_reveal:
+    enable: true
+
+  # 生成 HTML 使用相对路径，支持子目录部署与 file:// 离线直接打开
+  offline_file_protocol: true
 
 # 7.2 资源网络与 CDN 容灾配置 (CDN & Network Resilience)
 cdn:
