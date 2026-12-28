@@ -88,7 +88,7 @@
 进入您的 Hexo 站点根目录：
 
 ```bash
-npm install hexo-theme-seihaku@npm:@kuailiaojie/hexo-theme-seihaku --save
+npm install hexo-theme-seihaku --save
 ```
 
 **方式 B：克隆源码到 `themes/seihaku`**

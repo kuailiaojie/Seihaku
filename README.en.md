@@ -17,7 +17,7 @@
 
 <p align="center">
   <a href="https://github.com/kuailiaojie/Seihaku/releases/tag/v0.3.0"><img src="https://img.shields.io/badge/Release-v0.3.0-emerald.svg?style=flat-square" alt="Release v0.3.0"></a>
-  <a href="https://www.npmjs.com/package/@kuailiaojie/hexo-theme-seihaku"><img src="https://img.shields.io/badge/npm-@kuailiaojie%2Fhexo--theme--seihaku-cb3837.svg?style=flat-square" alt="npm package"></a>
+  <a href="https://www.npmjs.com/package/hexo-theme-seihaku"><img src="https://img.shields.io/badge/npm-hexo--theme--seihaku-cb3837.svg?style=flat-square" alt="npm package"></a>
   <a href="https://opensource.org/licenses/MIT"><img src="https://img.shields.io/badge/License-MIT-amber.svg?style=flat-square" alt="License: MIT"></a>
   <a href="https://hexo.io/"><img src="https://img.shields.io/badge/Hexo-%E2%89%A5%207.0.0-blue.svg?style=flat-square" alt="Hexo Version"></a>
   <a href="#-native-tri-lingual-internationalization-i18n"><img src="https://img.shields.io/badge/i18n-zh--CN%20%7C%20en%20%7C%20ja-rose.svg?style=flat-square" alt="i18n"></a>
@@ -87,7 +87,7 @@
 In your Hexo root directory:
 
 ```bash
-npm install hexo-theme-seihaku@npm:@kuailiaojie/hexo-theme-seihaku --save
+npm install hexo-theme-seihaku --save
 ```
 
 ### Method B: Clone from GitHub
